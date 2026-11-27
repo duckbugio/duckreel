@@ -68,6 +68,9 @@ layout, the voice and the closing slide; the episode adds `episode`, `chapters` 
   calmer defaults for this layout (1.6 s, 1.5% of pixels: a short label is held about
   1.5 s on purpose so it can be read). It must still find nothing: every line needs a
   visible change, and a held picture needs its float and drift.
+- `npm run blankframes` is calmer here too (0.4% instead of 1.5%): the picture is built up
+  from one white tile on an off-white ground, which is not an empty frame. Start a scene
+  with its first element already there (`"at": -1`) so a cut never lands on a bare stage.
 - The first scene is the `sting` (series title, episode title) and the last is `cta`;
   both hide the header with `"header": false`. The `cover` of promo reels is optional
   here: the sting is the first frame.

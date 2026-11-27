@@ -5,6 +5,8 @@ Usage: npm run blankframes [-- --reel <name>]      (OUTPUT=<name> checks reels/<
 Our background is light, so a black-frame detector would miss it: a frame counts as blank when
 almost no pixel differs from the frame's own median colour (under 1.5% of pixels, caption band
 excluded). Frame 0 is the cover and never blank; two or more blank frames in a row are reported.
+The explainer layout builds a picture from one small tile upwards and its tiles are white on an
+off-white ground, so a stage with a single tile is not blank: there the level is 0.4%.
 Idea from the Lemo-Opuscar review loop (blank frames in transitions, `blackdetect`).
 Exit 1 if any run is found.
 """
@@ -27,6 +29,7 @@ def main():
     video = reel / f"{os.environ.get('OUTPUT') or cfg['output']}.mp4"
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"scale={SW}:{SH},format=gray", "-f", "rawvideo", "-"])
     n = len(raw) // (SW * SH)
+    level = 0.4 if cfg.get("layout") == "explainer" else LEVEL
     blank = []
     for i in range(n):
         im = Image.frombytes("L", (SW, SH), raw[i * SW * SH:(i + 1) * SW * SH]).crop((0, BAND, SW, SH))
@@ -35,7 +38,7 @@ def main():
             acc += c
             if acc >= total / 2: med = v; break
         off = sum(c for v, c in enumerate(h) if abs(v - med) > DIFF)
-        blank.append(100.0 * off / total < LEVEL)
+        blank.append(100.0 * off / total < level)
     runs, i = [], 1
     while i < n:
         if blank[i]:
@@ -45,7 +48,7 @@ def main():
             i = j
         else:
             i += 1
-    print(f"{video.relative_to(VIDEOS)}: {n} frames — blank = under {LEVEL}% of pixels away from the median colour")
+    print(f"{video.relative_to(VIDEOS)}: {n} frames — blank = under {level}% of pixels away from the median colour")
     for a, b in runs: print(f"  {a / FPS:6.2f}–{b / FPS:6.2f}s  {b - a} blank frame(s)")
     print("  nothing found" if not runs else f"  {len(runs)} blank run(s) to fix")
     sys.exit(1 if runs else 0)
