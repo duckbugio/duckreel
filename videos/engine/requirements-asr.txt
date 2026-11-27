@@ -1,0 +1,4 @@
+# Optional: speech check of the voice clips and the final mix (npm run asrcheck).
+# .venv/bin/pip install -r requirements-asr.txt   (the Whisper "small" model, about 480 MB, downloads on first run)
+faster-whisper==1.2.1
+av<19

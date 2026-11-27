@@ -1,0 +1,28 @@
+{
+  "name": "",
+  "domain": "",
+  "logo": null,
+  "language": "en",
+  "colors": {
+    "bg": "#f4f3ef",
+    "dot": "#d5d7df",
+    "ink": "#151a26",
+    "muted": "#b3b8c6",
+    "soft": "#6b7184",
+    "accent": "#3b6fd9",
+    "accentDeep": "#274a94",
+    "accentLight": "#bfd0f2",
+    "accentPale": "#e6edfa",
+    "positive": "#30aa6e",
+    "warning": "#ff8c00",
+    "danger": "#ff3d57"
+  },
+  "font": { "family": "Montserrat", "subsets": ["latin"] },
+  "voice": { "name": "en-US-AriaNeural", "rate": "+0%" },
+  "cta": { "button": null },
+  "units": { "hour": "h", "minute": "m" },
+  "defaultReel": null,
+  "ocrLanguages": ["en-US"],
+  "pronunciations": {},
+  "asr": { "model": "small", "aliases": {} }
+}

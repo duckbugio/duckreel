@@ -1,0 +1,5 @@
+# Python side of the engine: voice (edge-tts), cutouts and QA (Pillow, numpy).
+# python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+edge-tts==7.3.1
+pillow==13.0.0
+numpy==2.5.5

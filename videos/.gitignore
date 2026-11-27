@@ -1,0 +1,10 @@
+# dependencies
+engine/node_modules/
+engine/.venv/
+# generated from the committed sources by `npm run validate`
+engine/public/
+engine/src/generated/
+# scratch: QA sheets, cutout previews, grids, raw renders
+out/
+__pycache__/
+.DS_Store

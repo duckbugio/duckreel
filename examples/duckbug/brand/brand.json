@@ -1,0 +1,64 @@
+{
+  "name": "DuckBug",
+  "domain": "DuckBug.io",
+  "logo": null,
+  "language": "ru",
+  "colors": {
+    "accent": "#8f52cc",
+    "accentDeep": "#633d88",
+    "accentLight": "#d2baeb",
+    "accentPale": "#eee5f7",
+    "positive": "#30aa6e",
+    "warning": "#ff8c00",
+    "danger": "#ff3d57"
+  },
+  "font": {
+    "family": "Montserrat",
+    "subsets": [
+      "cyrillic",
+      "latin"
+    ]
+  },
+  "voice": {
+    "name": "ru-RU-SvetlanaNeural",
+    "rate": "+15%"
+  },
+  "cta": {
+    "button": "Попробовать"
+  },
+  "units": {
+    "hour": "ч",
+    "minute": "м"
+  },
+  "ocrLanguages": [
+    "ru-RU",
+    "en-US"
+  ],
+  "pronunciations": {
+    "CI": "си-ай",
+    "CD": "си-ди",
+    "PR": "пи-ар",
+    "MR": "эм-ар",
+    "DuckBug": "Дакбаг",
+    "DuckBug.io": "Дакбаг",
+    "GitHub": "гитхаб",
+    "GitLab": "гитлаб",
+    "main": "мейн",
+    "master": "мастер",
+    "merge": "мёрдж",
+    "review": "ревью",
+    "iOS": "ай-о-эс",
+    "API": "а-пи-ай",
+    "AI": "эй-ай",
+    "push": "пуш",
+    "commit": "коммит"
+  },
+  "asr": {
+    "model": "small",
+    "aliases": {
+      "pull": "пулл",
+      "request": "реквест",
+      "requests": "реквесты"
+    }
+  }
+}

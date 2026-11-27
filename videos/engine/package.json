@@ -1,0 +1,38 @@
+{
+  "name": "promo-video-engine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:reels": "node scripts/prepare.mjs",
+    "validate": "node scripts/validate.mjs",
+    "voice": ".venv/bin/python scripts/voice.py",
+    "capture": "sh scripts/capture.sh",
+    "grid": "sh scripts/grid.sh",
+    "cutouts": ".venv/bin/python scripts/cutouts.py",
+    "sfx": "python3 scripts/audio.py",
+    "studio": "node scripts/validate.mjs && remotion studio src/index.ts",
+    "still": "node scripts/validate.mjs && remotion still src/index.ts",
+    "render": "sh scripts/render.sh",
+    "sheets": "sh scripts/sheets.sh",
+    "readcheck": "node scripts/readcheck.mjs",
+    "asrcheck": ".venv/bin/python scripts/asrcheck.py",
+    "soundsheet": "node scripts/soundsheet.mjs",
+    "blankframes": ".venv/bin/python scripts/blankframes.py",
+    "deadframes": ".venv/bin/python scripts/deadframes.py",
+    "phonecheck": "node scripts/phonecheck.mjs",
+    "cover": "node scripts/cover.mjs",
+    "check": "node scripts/prepare.mjs && tsc -p ."
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.543",
+    "@remotion/google-fonts": "4.0.543",
+    "@remotion/transitions": "4.0.543",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.543"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}

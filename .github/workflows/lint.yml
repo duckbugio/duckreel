@@ -1,0 +1,90 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skill layout and public-safety contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for file in skills/*/SKILL.md; do
+            test -f "$file"
+            dir="$(dirname "$file")"
+            name="$(basename "$dir")"
+            count=$((count + 1))
+            head -n 1 "$file" | grep -Fxq -- '---' || { echo "$file: must start with frontmatter" >&2; exit 1; }
+            grep -Fxq "name: $name" "$file" || { echo "$file: frontmatter name must be '$name'" >&2; exit 1; }
+            grep -Eq '^description: .+' "$file" || { echo "$file: description is missing" >&2; exit 1; }
+            for root in .agents .claude; do
+              link="$root/skills/$name"
+              test -L "$link" || { echo "$link: must be a symlink" >&2; exit 1; }
+              test "$(readlink "$link")" = "../../skills/$name" || { echo "$link: must point to ../../skills/$name" >&2; exit 1; }
+              test -f "$link/SKILL.md" || { echo "$link: does not resolve to a skill" >&2; exit 1; }
+            done
+          done
+          test "$count" -ge 1
+          # every SKILL.md sits directly in skills/<name>/, and every skill folder has one
+          test "$(find skills -name SKILL.md -type f | wc -l)" -eq "$count"
+          test "$(find skills -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq "$count"
+          # no dangling discovery links
+          for link in .agents/skills/* .claude/skills/*; do
+            test -f "$link/SKILL.md" || { echo "$link: no such skill" >&2; exit 1; }
+          done
+          if grep -REnI '[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}' skills; then
+            echo 'Public skills must not contain personal e-mail addresses' >&2
+            exit 1
+          fi
+      - name: Video catalog layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f videos/engine/package.json
+          test -f videos/engine/package-lock.json
+          test -f videos/engine/requirements.txt
+          test -f videos/engine/brand.defaults.json
+          # the brand notes template the skill reads, and the worked example
+          test -f videos/brand/README.md
+          test -f examples/duckbug/brand/brand.json
+          test -f examples/duckbug/brand/README.md
+          # dependencies, generated files and scratch output are never committed
+          if git ls-files videos | grep -E '^videos/(engine/(node_modules|\.venv|public|src/generated)|out)/'; then
+            echo 'Generated or vendored files are committed under videos/' >&2
+            exit 1
+          fi
+          shopt -s nullglob
+          for reel in videos/reels/*/; do
+            name="$(basename "$reel")"
+            for f in reel.json voice.json values.json README.md; do
+              test -f "$reel$f" || { echo "videos/reels/$name: $f is missing" >&2; exit 1; }
+            done
+            ls "$reel"screens/*.png > /dev/null || { echo "videos/reels/$name: no screens" >&2; exit 1; }
+            # one voice clip per scene id
+            for id in $(grep -oE '"id": *"s[0-9]+"' "${reel}reel.json" | grep -oE 's[0-9]+' | sort -u); do
+              test -f "${reel}voice/$id.mp3" || { echo "videos/reels/$name: voice/$id.mp3 is missing" >&2; exit 1; }
+            done
+            # house style: no long dashes in captions
+            if grep -nE '"(caption|say)":' "${reel}reel.json" | grep -F -e '—' -e '–'; then
+              echo "videos/reels/$name: long dash in a caption" >&2
+              exit 1
+            fi
+          done
+          # house style in the example scripts too
+          if grep -rnE '"(caption|say)":' examples --include=reel.json | grep -F -e '—' -e '–'; then
+            echo 'examples: long dash in a caption' >&2
+            exit 1
+          fi
+          if grep -REnI --include='*.json' --include='*.md' --include='*.ts' --include='*.tsx' --include='*.mjs' --include='*.py' --include='*.sh' \
+              --exclude=package-lock.json '[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}' videos/engine/src videos/engine/scripts videos/brand videos/reels videos/README.md examples; then
+            echo 'The video catalog must not contain e-mail addresses' >&2
+            exit 1
+          fi
