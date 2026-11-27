@@ -9,6 +9,18 @@
   "musicVolume": 0.32,
   "musicDuck": 0.11,
   "sfxVolume": 0.35,
+  "highlight": "C",
+  "recolor": [
+    {
+      "from": "#1a7f37",
+      "to": "positive"
+    }
+  ],
+  "markStyle": {
+    "preset": "auto",
+    "large": "outlineLight"
+  },
+  "anticipate": 5,
   "screens": {
     "list": "screens/pr-list.png",
     "list2": "screens/pr-list-2.png",
@@ -221,38 +233,48 @@
       "w": 150,
       "h": 60,
       "cutout": "none"
+    },
+    "runsTitle": {
+      "screen": "runs2",
+      "x": 460,
+      "y": 226,
+      "w": 286,
+      "h": 92,
+      "cutout": "rect"
     }
   },
   "cover": {
     "kicker": "DuckBug · пулл-реквесты",
-    "headline": "Ревью и фиксы без тебя",
-    "accent": "без тебя",
-    "sub": "столько ушло у агентов на один PR",
+    "headline": "За тобой одна кнопка",
+    "accent": "одна кнопка",
+    "sub": "ревью и фиксы агенты сделали сами",
     "hero": {
-      "type": "big",
-      "text": "11 минут"
+      "type": "card",
+      "id": "merge",
+      "w": 880,
+      "tilt": -2
     },
     "around": [
       {
         "id": "prCard1",
         "x": 0.5,
         "y": 0.085,
-        "w": 760,
-        "tilt": -3
-      },
-      {
-        "id": "runReviewer",
-        "x": 0.33,
-        "y": 0.86,
-        "w": 700,
-        "tilt": -5
+        "w": 780,
+        "tilt": 3
       },
       {
         "id": "runFixer",
-        "x": 0.7,
-        "y": 0.95,
+        "x": 0.3,
+        "y": 0.87,
         "w": 700,
         "tilt": 4
+      },
+      {
+        "id": "runReview1",
+        "x": 0.72,
+        "y": 0.96,
+        "w": 700,
+        "tilt": -5
       }
     ],
     "hold": 0.5
@@ -260,81 +282,49 @@
   "scenes": [
     {
       "id": "s1",
-      "caption": "Пока ты пил кофе,",
-      "shot": "swarm",
-      "items": [
-        "prCard1",
-        "author",
-        "ci",
-        "prCard2",
-        "review",
-        "task",
-        "prCard3",
-        "mergeSmall",
-        "prCard0",
-        "author",
-        "checks"
-      ],
-      "sink": {
-        "x": 0.5,
-        "y": 0.36
-      }
-    },
-    {
-      "id": "s2",
-      "caption": "агенты открыли *пятнадцать* пулл-реквестов.",
-      "shot": "deck",
-      "hold": 0.1,
-      "counter": {
-        "to": {
-          "fromScreen": "openTile",
-          "pattern": "^\\d+$"
-        },
-        "at": 2,
-        "label": "открытых PR",
-        "color": "accentDeep",
-        "labelColor": "accent"
-      },
-      "cards": [
-        "prCard1",
-        "prCard2",
-        "prCard3",
-        "prCard0",
-        "prCard2",
-        "prCard1"
-      ],
-      "dealAt": 0,
-      "waveAt": 3
-    },
-    {
-      "id": "s3",
-      "caption": "Все они на *одном* экране.",
+      "caption": "Этот пулл-реквест уже можно *слить*.",
       "shot": "phone",
-      "transition": "push-up",
       "screen": "list",
-      "enter": "rise",
+      "enter": "drop",
       "camera": {
-        "zoom": 0.98,
-        "rx": 10,
-        "ry": -12,
-        "rz": -3
+        "zoom": 1.08,
+        "focus": "prCard1",
+        "at": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "rx": 8,
+        "ry": 10,
+        "rz": 2,
+        "then": {
+          "when": 2,
+          "zoom": 1.5,
+          "focus": "mergeSmall",
+          "at": {
+            "x": 0.78,
+            "y": 0.4
+          },
+          "rx": 10,
+          "ry": -8,
+          "rz": 0
+        }
       },
       "callouts": [
         {
-          "id": "openTile",
-          "at": 3,
+          "id": "mergeSmall",
+          "at": 4,
           "to": {
-            "x": 0.3,
-            "y": 0.33
+            "x": 0.5,
+            "y": 0.7
           },
-          "w": 440,
-          "tilt": -6
+          "w": 460,
+          "tilt": -4
         }
       ]
     },
     {
-      "id": "s4",
-      "caption": "Вот этот уже проверил *ревьювер*,",
+      "id": "s2",
+      "caption": "Ты его даже не *открывал*.",
       "shot": "phone",
       "screen": "list",
       "camera": {
@@ -344,7 +334,7 @@
           "y": 1.04
         },
         "rx": 32,
-        "ry": -7
+        "ry": -16
       },
       "defocus": 0.5,
       "callouts": [
@@ -353,38 +343,32 @@
           "at": 1,
           "to": {
             "x": 0.5,
-            "y": 0.45
+            "y": 0.47
           },
           "w": 960,
           "tilt": -1.5,
-          "marks": [
-            {
-              "id": "review",
-              "at": 3
-            }
-          ],
           "stay": true
         },
         {
-          "id": "review",
+          "id": "task",
           "at": 4,
           "from": "prCard1",
           "to": {
-            "x": 0.5,
-            "y": 0.26
+            "x": 0.33,
+            "y": 0.27
           },
-          "w": 460,
-          "tilt": -4
+          "w": 420,
+          "tilt": -5
         }
       ]
     },
     {
-      "id": "s5",
-      "caption": "первый запуск ревью занял *три минуты*.",
+      "id": "s3",
+      "caption": "Открыл его *агент*,",
       "shot": "phone",
       "screen": "list",
       "camera": {
-        "zoom": 0.95,
+        "zoom": 0.96,
         "at": {
           "x": 0.5,
           "y": 1.04
@@ -399,193 +383,200 @@
           "at": -1,
           "to": {
             "x": 0.5,
-            "y": 0.45
+            "y": 0.47
           },
           "w": 960,
           "tilt": -1.5,
           "marks": [
             {
-              "id": "review",
-              "at": -1
-            }
-          ]
-        },
-        {
-          "id": "runReview1",
-          "at": 0,
-          "to": {
-            "x": 0.5,
-            "y": 0.705
-          },
-          "w": 900,
-          "tilt": 2,
-          "marks": [
-            {
-              "id": "runRev1Role",
-              "at": 0
-            },
-            {
-              "id": "runRev1Time",
-              "at": 4
-            }
-          ],
-          "stay": true
-        }
-      ]
-    },
-    {
-      "id": "s6",
-      "caption": "Замечания закрыл *фиксер*, ещё *пять*.",
-      "shot": "phone",
-      "screen": "list",
-      "camera": {
-        "zoom": 0.98,
-        "at": {
-          "x": 0.5,
-          "y": 1.04
-        },
-        "rx": 32,
-        "ry": -5
-      },
-      "defocus": 0.5,
-      "callouts": [
-        {
-          "id": "runReview1",
-          "at": -1,
-          "to": {
-            "x": 0.5,
-            "y": 0.705
-          },
-          "w": 900,
-          "tilt": 2,
-          "marks": [
-            {
-              "id": "runRev1Role",
-              "at": -1
-            },
-            {
-              "id": "runRev1Time",
-              "at": -1
-            }
-          ]
-        },
-        {
-          "id": "runFixer",
-          "at": 0,
-          "to": {
-            "x": 0.5,
-            "y": 0.43
-          },
-          "w": 940,
-          "tilt": -2,
-          "marks": [
-            {
-              "id": "runFixRole",
+              "id": "author",
               "at": 2
-            },
-            {
-              "id": "runFixTime",
-              "at": 3
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "s7",
-      "caption": "Нажал, внутри история PR.",
-      "shot": "phone",
-      "screen": "list",
-      "camera": {
-        "zoom": 1.0,
-        "rx": 5,
-        "ry": 7,
-        "then": {
-          "when": 2,
-          "zoom": 1.3,
-          "focus": "sheetTitle",
-          "at": {
+        },
+        {
+          "id": "author",
+          "at": 2,
+          "from": "prCard1",
+          "to": {
             "x": 0.5,
-            "y": 0.46
+            "y": 0.27
           },
-          "rx": 7,
-          "ry": -7
-        }
-      },
-      "taps": [
-        {
-          "id": "prCard1",
-          "at": 0
-        }
-      ],
-      "sheet": {
-        "screen": "detail",
-        "top": 1136,
-        "openAt": 0
-      }
-    },
-    {
-      "id": "s8",
-      "caption": "Два запуска ревью, один запуск *фиксера*,",
-      "shot": "phone",
-      "screen": "list",
-      "sheet": {
-        "screen": "detail",
-        "top": 1136
-      },
-      "camera": {
-        "zoom": 0.92,
-        "at": {
-          "x": 0.34,
-          "y": 0.6
-        },
-        "rx": 5,
-        "ry": 22
-      },
-      "callouts": [
-        {
-          "id": "tReview",
-          "at": 0,
-          "to": {
-            "x": 0.7,
-            "y": 0.34
-          },
-          "w": 520,
-          "tilt": 4
-        },
-        {
-          "id": "tFix",
-          "at": 3,
-          "to": {
-            "x": 0.72,
-            "y": 0.5
-          },
-          "w": 520,
-          "tilt": -3
-        },
-        {
-          "id": "tCommits",
-          "at": 5,
-          "delay": 6,
-          "to": {
-            "x": 0.7,
-            "y": 0.65
-          },
-          "w": 440,
+          "w": 640,
           "tilt": 3
         }
       ]
     },
     {
-      "id": "s9",
-      "caption": "На всё у агентов ушло *одиннадцать минут*.",
+      "id": "s4",
+      "caption": "Кто что делал, видно в *запусках*.",
       "shot": "phone",
-      "hold": 0.1,
-      "screen": "list",
-      "sheet": {
-        "screen": "detail",
-        "top": 1136
+      "transition": "push-left",
+      "screen": "runs2",
+      "camera": {
+        "zoom": 0.98,
+        "at": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "rx": 9,
+        "ry": -12,
+        "rz": -2,
+        "then": {
+          "when": 3,
+          "zoom": 1.16,
+          "focus": "runsTitle",
+          "at": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "rx": 6,
+          "ry": 8
+        }
       },
+      "callouts": [
+        {
+          "id": "runsTitle",
+          "at": 5,
+          "to": {
+            "x": 0.5,
+            "y": 0.3
+          },
+          "w": 520,
+          "tilt": -3
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "caption": "Ревьювер проверил за *три минуты*,",
+      "shot": "phone",
+      "screen": "runs2",
+      "camera": {
+        "zoom": 1.1,
+        "focus": "runReview1",
+        "at": {
+          "x": 0.44,
+          "y": 0.74
+        },
+        "rx": 12,
+        "ry": 14
+      },
+      "callouts": [
+        {
+          "id": "runReview1",
+          "at": 0,
+          "to": {
+            "x": 0.5,
+            "y": 0.42
+          },
+          "w": 940,
+          "tilt": -2,
+          "marks": [
+            {
+              "id": "runRev1Role",
+              "at": 1
+            },
+            {
+              "id": "runRev1Time",
+              "at": 3
+            }
+          ],
+          "exit": "return"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "caption": "фиксер починил за *пять*,",
+      "shot": "phone",
+      "screen": "runs",
+      "camera": {
+        "zoom": 1.1,
+        "focus": "runFixer",
+        "at": {
+          "x": 0.56,
+          "y": 0.78
+        },
+        "rx": 12,
+        "ry": -13
+      },
+      "sfx": [
+        {
+          "at": 0,
+          "delay": -7,
+          "name": "swish",
+          "volume": 0.6
+        }
+      ],
+      "callouts": [
+        {
+          "id": "runFixer",
+          "at": 0,
+          "to": {
+            "x": 0.5,
+            "y": 0.44
+          },
+          "w": 940,
+          "tilt": 2,
+          "marks": [
+            {
+              "id": "runFixRole",
+              "at": 1
+            },
+            {
+              "id": "runFixTime",
+              "at": 3
+            }
+          ],
+          "exit": "return"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "caption": "второе ревью, *три*.",
+      "shot": "phone",
+      "screen": "runs",
+      "camera": {
+        "zoom": 1.14,
+        "focus": "runReviewer",
+        "at": {
+          "x": 0.45,
+          "y": 0.72
+        },
+        "rx": 10,
+        "ry": 10
+      },
+      "callouts": [
+        {
+          "id": "runReviewer",
+          "at": 0,
+          "to": {
+            "x": 0.5,
+            "y": 0.42
+          },
+          "w": 940,
+          "tilt": -1.5,
+          "marks": [
+            {
+              "id": "runRevRole",
+              "at": 1
+            },
+            {
+              "id": "runRevTime",
+              "at": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "caption": "На всё ушло *одиннадцать минут*.",
+      "shot": "phone",
+      "hold": 0.45,
+      "screen": "runs",
       "camera": {
         "zoom": 0.92,
         "at": {
@@ -593,11 +584,22 @@
           "y": 1.06
         },
         "rx": 32,
-        "ry": 6
+        "ry": -6,
+        "then": {
+          "when": 4,
+          "delay": 8,
+          "zoom": 1.0,
+          "at": {
+            "x": 0.5,
+            "y": 1.0
+          },
+          "rx": 28,
+          "ry": 7
+        }
       },
       "defocus": 0.5,
       "meter": {
-        "at": 1,
+        "at": 0,
         "to": {
           "x": 0.5,
           "y": 0.385
@@ -633,122 +635,157 @@
           }
         ],
         "label": "ревью и фиксы",
-        "size": 600,
+        "size": 620,
         "until": 4
       },
-      "callouts": [
-        {
-          "id": "runReviewer",
-          "at": 0,
-          "to": {
-            "x": 0.5,
-            "y": 0.72
-          },
-          "w": 860,
-          "tilt": -2,
-          "marks": [
-            {
-              "id": "runRevRole",
-              "at": 0
-            },
-            {
-              "id": "runRevTime",
-              "at": 5
-            }
-          ],
-          "highlight": false
-        },
-        {
-          "id": "tReview",
-          "at": 4,
-          "delay": 8,
-          "to": {
-            "x": 0.2,
-            "y": 0.25
-          },
-          "w": 330,
-          "tilt": -6,
-          "highlight": false
-        },
-        {
-          "id": "tFix",
-          "at": 5,
-          "to": {
-            "x": 0.8,
-            "y": 0.25
-          },
-          "w": 330,
-          "tilt": 6,
-          "highlight": false
-        }
-      ]
-    },
-    {
-      "id": "s10",
-      "caption": "Проверил *ревьювер*, починил *фиксер*.",
-      "shot": "phone",
-      "screen": "list",
-      "sheet": {
-        "screen": "detail",
-        "top": 1136
-      },
-      "camera": {
-        "zoom": 0.86,
-        "at": {
-          "x": 0.5,
-          "y": 0.72
-        },
-        "rx": 18,
-        "ry": 7
+      "hush": {
+        "at": 3,
+        "frames": 8,
+        "sfx": true
       },
       "callouts": [
         {
-          "id": "runReviewer",
+          "id": "runReview1",
           "at": 0,
+          "delay": 4,
           "to": {
-            "x": 0.5,
-            "y": 0.3
+            "x": 0.27,
+            "y": 0.65
           },
-          "w": 820,
-          "tilt": -3,
-          "marks": [
-            {
-              "id": "runRevRole",
-              "at": 1
-            }
-          ],
+          "w": 500,
+          "tilt": -4,
           "highlight": false
         },
         {
           "id": "runFixer",
           "at": 2,
           "to": {
-            "x": 0.5,
-            "y": 0.52
+            "x": 0.73,
+            "y": 0.66
           },
-          "w": 820,
-          "tilt": 3,
-          "marks": [
-            {
-              "id": "runFixRole",
-              "at": 3
-            }
-          ],
+          "w": 500,
+          "tilt": 4,
+          "highlight": false
+        },
+        {
+          "id": "runReviewer",
+          "at": 3,
+          "to": {
+            "x": 0.5,
+            "y": 0.775
+          },
+          "w": 500,
+          "tilt": -1,
           "highlight": false
         }
       ]
     },
     {
-      "id": "s11",
-      "caption": "За тобой одно решение: *«Слить»*.",
+      "id": "s9",
+      "caption": "CI и ревью *зелёные*,",
       "shot": "phone",
-      "hold": 1.3,
+      "transition": "zoom",
       "screen": "list",
+      "breath": true,
+      "hold": 0.5,
+      "camera": {
+        "zoom": 0.98,
+        "at": {
+          "x": 0.5,
+          "y": 1.03
+        },
+        "rx": 30,
+        "ry": 6,
+        "then": {
+          "when": 3,
+          "zoom": 1.08,
+          "at": {
+            "x": 0.5,
+            "y": 0.96
+          },
+          "rx": 26,
+          "ry": -7
+        }
+      },
+      "defocus": 0.5,
+      "sfx": [
+        {
+          "at": 0,
+          "delay": -6,
+          "name": "swish",
+          "volume": 0.6
+        }
+      ],
+      "callouts": [
+        {
+          "id": "prCard1",
+          "at": 0,
+          "to": {
+            "x": 0.5,
+            "y": 0.52
+          },
+          "w": 960,
+          "tilt": 1.5,
+          "marks": [
+            {
+              "id": "ci",
+              "at": 0
+            },
+            {
+              "id": "review",
+              "at": 2
+            },
+            {
+              "id": "mergeSmall",
+              "at": 3
+            }
+          ]
+        },
+        {
+          "id": "ci",
+          "at": 0,
+          "delay": 8,
+          "from": "prCard1",
+          "to": {
+            "x": 0.29,
+            "y": 0.31
+          },
+          "w": 330,
+          "tilt": -5,
+          "exit": "return"
+        },
+        {
+          "id": "review",
+          "at": 2,
+          "from": "prCard1",
+          "to": {
+            "x": 0.66,
+            "y": 0.32
+          },
+          "w": 440,
+          "tilt": 4,
+          "exit": "return"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "caption": "тебе осталось нажать *«Слить»*.",
+      "shot": "phone",
+      "hold": 1.8,
+      "screen": "list",
+      "taps": [
+        {
+          "id": "prCard1",
+          "at": 0
+        }
+      ],
       "sheet": {
         "screen": "detail",
         "top": 1136,
-        "closeAt": 4,
-        "closeDelay": 10
+        "openAt": 0,
+        "closeAt": 3,
+        "closeDelay": 24
       },
       "camera": {
         "zoom": 1.05,
@@ -758,54 +795,32 @@
           "y": 0.88
         },
         "rx": 34,
-        "ry": 3,
+        "ry": -4,
         "then": {
-          "when": 4,
-          "delay": 8,
-          "zoom": 0.9,
-          "rx": 6,
-          "ry": -6,
+          "when": 3,
+          "delay": 60,
+          "zoom": 0.86,
+          "rx": 16,
+          "ry": 7,
           "at": {
             "x": 0.5,
-            "y": 0.64
+            "y": 0.69
           }
         }
       },
       "callouts": [
         {
-          "id": "ci",
-          "at": 0,
-          "to": {
-            "x": 0.3,
-            "y": 0.265
-          },
-          "w": 330,
-          "tilt": -5,
-          "highlight": false
-        },
-        {
-          "id": "review",
-          "at": 1,
-          "to": {
-            "x": 0.67,
-            "y": 0.27
-          },
-          "w": 440,
-          "tilt": 4,
-          "highlight": false
-        },
-        {
           "id": "merge",
-          "at": 3,
+          "at": 2,
           "to": {
             "x": 0.5,
-            "y": 0.5
+            "y": 0.335
           },
           "w": 920,
           "tilt": 0,
-          "tapAt": 4,
+          "tapAt": 3,
           "after": {
-            "at": 4,
+            "at": 3,
             "delay": 3,
             "fill": "accent",
             "label": "Слито в main",
@@ -814,25 +829,30 @@
         }
       ],
       "confetti": {
-        "at": 4,
+        "at": 3,
         "delay": 2,
         "to": {
           "x": 0.5,
-          "y": 0.5
+          "y": 0.335
         }
       },
       "sfx": [
         {
-          "at": 4,
+          "at": 3,
           "delay": -27,
           "name": "riser",
           "volume": 0.8
         }
       ],
+      "hush": {
+        "at": 3,
+        "frames": 8,
+        "sfx": true
+      },
       "states": [
         {
           "id": "merge",
-          "at": 4,
+          "at": 3,
           "delay": 3,
           "fill": "accent",
           "label": "Слито в main",
@@ -840,7 +860,7 @@
         },
         {
           "id": "mergeSmall",
-          "at": 4,
+          "at": 3,
           "delay": 3,
           "fill": "accent",
           "label": "Слито",
@@ -849,34 +869,45 @@
       ]
     },
     {
-      "id": "s12",
-      "caption": "Ноутбук не *нужен*,",
-      "shot": "versus",
-      "transition": "zoom",
-      "strikeAt": 2
-    },
-    {
-      "id": "s13",
-      "caption": "сливаешь *с телефона*.",
+      "id": "s11",
+      "caption": "Этот пулл-реквест уже *слит*.",
       "shot": "phone",
-      "transition": "flip",
+      "transition": "expand",
+      "expandFrom": "merge",
       "screen": "list",
+      "hold": 0.2,
       "camera": {
-        "zoom": 1.02,
-        "rx": 6,
-        "ry": -10,
-        "rz": 2
+        "zoom": 1.08,
+        "focus": "prCard1",
+        "at": {
+          "x": 0.5,
+          "y": 0.62
+        },
+        "rx": 8,
+        "ry": 10,
+        "rz": 2,
+        "then": {
+          "when": 2,
+          "zoom": 1.5,
+          "focus": "mergeSmall",
+          "at": {
+            "x": 0.78,
+            "y": 0.4
+          },
+          "rx": 10,
+          "ry": -8
+        }
       },
       "callouts": [
         {
           "id": "mergeSmall",
-          "at": 0,
+          "at": 3,
           "to": {
-            "x": 0.74,
-            "y": 0.4
+            "x": 0.5,
+            "y": 0.7
           },
-          "w": 340,
-          "tilt": 6,
+          "w": 460,
+          "tilt": -4,
           "after": {
             "at": -1,
             "fill": "accent",
@@ -896,33 +927,22 @@
       ]
     },
     {
-      "id": "s14",
+      "id": "s12",
       "caption": "Попробуй *пулл-реквесты* на DuckBug.io.",
       "shot": "cta",
       "transition": "wipe",
-      "hold": 1.8,
+      "hold": 2.2,
       "cta": {
         "headline": "Пулл-реквесты",
-        "feature": "агенты пишут, проверяют и чинят, ты сливаешь",
+        "feature": "агенты проверяют и чинят, ты сливаешь",
         "domain": "DuckBug.io",
         "button": "Попробовать",
         "logo": "brand/logo.png"
       },
       "headlineAt": 1,
-      "featureAt": 2,
+      "featureAt": 1,
       "domainAt": 3,
       "buttonAt": 3
     }
-  ],
-  "highlight": "C",
-  "recolor": [
-    {
-      "from": "#1a7f37",
-      "to": "positive"
-    }
-  ],
-  "markStyle": {
-    "preset": "auto",
-    "large": "outlineLight"
-  }
+  ]
 }

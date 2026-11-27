@@ -75,15 +75,16 @@ skills/promo-video/   the skill: SKILL.md and references (script, motion, shots,
 videos/engine/        the Remotion engine and its scripts
 videos/brand/         your brand: brand.json, logo, brand notes
 videos/reels/         your reels, one folder each
-examples/duckbug/     a worked example: a real product's brand notes and two reel scripts
+examples/duckbug/     a worked example: a real product's brand notes and a reel script
 ```
 
 ## Made at DuckBug
 
 duckreel grew out of the feature reels of [DuckBug](https://duckbug.io), where agents
 write, review and fix pull requests and you merge them from your phone.
-[`examples/duckbug`](examples/duckbug/README.md) shows its brand notes and two scripts
-for the same feature, told two ways.
+[`examples/duckbug`](examples/duckbug/README.md) shows its brand notes and the script of
+one reel: a pull request followed from the end, from «ready to merge» back to the agents
+that got it there.
 
 ## Third-party terms
 

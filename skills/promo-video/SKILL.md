@@ -36,8 +36,8 @@ The engine and these rules know nothing about a product. Everything about yours 
 First reel for a new app: follow "Set up for your app" in `videos/README.md` before the
 pipeline below. If `DUCKREEL_PROJECT` is set, `brand/` and `reels/` live in that folder instead of
 `videos/`. The repository ships DuckBug as the worked example in `examples/duckbug/`:
-its brand notes and two scripts about one feature told two ways (`reels/pull-requests`,
-`reels/pull-requests-b`). Read one `reel.json` before writing your own; do not copy its
+its brand notes and one reel script (`reels/pull-requests`, a "one journey" told from
+the end). Read its `reel.json` before writing your own; do not copy its
 words into your reel.
 
 Language: Russian is the path this skill is tuned for (voice, Humanizer phrase lists,

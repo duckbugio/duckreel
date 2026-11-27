@@ -3,8 +3,8 @@
 Short vertical promo reels about an app's features, rendered with
 [Remotion](https://www.remotion.dev/). The rules for making them are the
 [`promo-video`](../skills/promo-video/SKILL.md) skill; this folder is the tool plus an empty project:
-your brand and your reels. A worked example (DuckBug's brand notes and two reel
-scripts) is in [`../examples/duckbug`](../examples/duckbug/README.md). To start, see
+your brand and your reels. A worked example (DuckBug's brand notes and a reel
+script) is in [`../examples/duckbug`](../examples/duckbug/README.md). To start, see
 [Set up for your app](#set-up-for-your-app).
 
 ```text

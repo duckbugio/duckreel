@@ -61,9 +61,7 @@ minutes per run, the number of runs, a total. All roles and numbers belong to th
 
 ## Reels
 
-- [`pull-requests`](../reels/pull-requests/reel.json): pile-up, then one place.
-- [`pull-requests-b`](../reels/pull-requests-b/reel.json): the same feature and screens
-  as one journey told from the end.
+- [`pull-requests`](../reels/pull-requests/reel.json): one journey told from the end.
 
 Only the scripts are here: the screenshots show a private account, so the screens, voice
 clips and renders stay in DuckBug's own repository.

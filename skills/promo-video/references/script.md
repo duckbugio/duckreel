@@ -15,10 +15,10 @@ feature promo:
 
 | Structure | Spine | Fits |
 |---|---|---|
-| Pile-up → one place | chaos of many items, then one screen holds them, then one decision | inboxes, lists, aggregation (`pull-requests`) |
+| Pile-up → one place | chaos of many items, then one screen holds them, then one decision | inboxes, lists, aggregation |
 | Before / after | the same task twice: the old way slow and long, then with the feature | speed-ups, automation |
 | Countdown | a number shrinks line by line to zero or to one tap | setup, onboarding, «за три шага» |
-| One journey | follow one object (a task, a message) from start to done | pipelines, agents handing work over |
+| One journey | follow one object (a task, a message) from start to done | pipelines, agents handing work over (`pull-requests`) |
 | List that turns | three plain facts, the fourth flips the meaning | features with a non-obvious benefit |
 
 **Not the previous reel.** Before delivery compare with the last reel on six axes:
