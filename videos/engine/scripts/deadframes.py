@@ -1,6 +1,7 @@
 """Find stretches of the render where nothing visibly moves.
 
 Usage: npm run deadframes [-- --reel <name>] [--min 0.6] [--level 4]
+(defaults: --min 0.6 --level 4 for promo reels, --min 1.6 --level 1.5 for the explainer layout)
 
 How: the video is decoded small and grey; for every frame we measure how many pixels changed
 against the frame 0.2 s earlier (so slow drifts count as stillness, real moves do not).
@@ -16,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import ENGINE as ROOT, VIDEOS, reel_dir, take_reel  # noqa: E402
+from paths import ENGINE as ROOT, VIDEOS, load_reel, reel_dir, take_reel  # noqa: E402
 FPS, SW, SH = 30, 135, 240
 BAND = int(SH * 340 / 1920)  # caption band, not analysed
 LAG = 6  # compare with the frame 0.2 s earlier
@@ -33,10 +34,16 @@ def main():
         del args[i:i + 2]
         return value
 
-    min_s, level = opt("--min", 0.6), opt("--level", 4.0)
+    min_arg, level_arg = opt("--min", None), opt("--level", None)
     name = take_reel(args)
     reel = reel_dir(name)
-    cfg = json.loads((reel / "reel.json").read_text())
+    cfg = load_reel(name)
+    # explainers hold a picture while a sentence is read: allow longer calm stretches there
+    explainer = cfg.get("layout") == "explainer"
+    # ...and a short label is held about 1.5 s on purpose so it can be read (see the reading-time rule)
+    min_s = min_arg if min_arg is not None else (1.6 if explainer else 0.6)
+    # an explainer beat is a tile or an arrow, not a camera move: fewer pixels change
+    level = level_arg if level_arg is not None else (1.5 if explainer else 4.0)
     video = reel / f"{os.environ.get('OUTPUT') or cfg['output']}.mp4"
     breaths = {sc["id"] for sc in cfg["scenes"] if sc.get("breath")}
     scenes = json.loads(subprocess.check_output(

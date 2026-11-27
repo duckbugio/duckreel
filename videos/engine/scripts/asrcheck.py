@@ -22,7 +22,7 @@ import difflib, json, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import ENGINE as ROOT, load_brand, reel_dir, take_reel  # noqa: E402
+from paths import ENGINE as ROOT, load_brand, load_reel, reel_dir, take_reel  # noqa: E402
 
 THRESHOLD = 0.85
 ONES = "ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать".split()
@@ -93,7 +93,7 @@ def main():
     mix = "--mix" in args
     rest = [a for a in args if a != "--mix"]
     reel = reel_dir(name)
-    cfg = json.loads((reel / "reel.json").read_text())
+    cfg = load_reel(name)
     voice = json.loads((reel / "voice.json").read_text())
     brand = load_brand()
     global LANG, LATIN

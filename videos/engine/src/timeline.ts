@@ -86,6 +86,19 @@ export const resolveHighlight = (choice: unknown): Highlight => {
   return HIGHLIGHTS[HIGHLIGHT_DEFAULT];
 };
 
+/**
+ * Frame layouts. `promo`: captions on top, the stage below (phone-first reels).
+ * `explainer`: series header on top, the stage in the middle, captions under it.
+ */
+export const LAYOUTS = {
+  promo: { captionTop: STYLE.captionTop, captionSize: STYLE.captionSize, header: false, stage: { top: 360, bottom: 1600 } },
+  explainer: { captionTop: 1340, captionSize: 54, header: true, stage: { top: 290, bottom: 1270 } },
+} as const;
+export type LayoutName = keyof typeof LAYOUTS;
+export const layoutOf = (c: { layout?: string }) => LAYOUTS[(c.layout as LayoutName) ?? "promo"] ?? LAYOUTS.promo;
+/** Logo of the series header and sting: the reel's (or its series') `logo`, else the brand's; null = none. */
+export const logoOf = (c: { logo?: string | null }) => (c.logo === undefined ? BRAND.logo : c.logo) || null;
+
 /** Frames the cover stands before the first scene starts (0 without a cover). */
 export const coverFrames = (c: { cover?: { hold?: number } }) => (c.cover ? Math.round((c.cover.hold ?? 0.5) * 30) : 0);
 
@@ -193,6 +206,21 @@ export type Content = {
   anticipate?: number;
   /** frame 0 of the video, the still preview of a feed: see components/Cover.tsx */
   cover?: { headline: string; hold?: number; [key: string]: unknown };
+  /** frame layout: "promo" (default) or "explainer" (series header, stage in the middle, captions under it) */
+  layout?: LayoutName;
+  /** series this reel belongs to (videos/series/<id>.json): its fields are the defaults of the reel */
+  series?: string;
+  /** rubric name shown in the header and the sting, e.g. "<Product> explains" */
+  seriesTitle?: string;
+  /** logo of the header and the sting, a path under videos/ (default: the brand's logo) */
+  logo?: string | null;
+  episode?: { number?: number; title: string; subtitle?: string };
+  /** names of the parts; a scene points at one with "chapter": <index> */
+  chapters?: string[];
+  /** the word before the episode number in the header ("episode", "выпуск") */
+  episodeLabel?: string;
+  /** default texts of the closing `cta` shot; a scene's own `cta` overrides them */
+  cta?: Record<string, unknown>;
   screens: Record<string, string>;
   callouts: Record<string, Rect>;
   scenes: Scene[];
@@ -219,10 +247,12 @@ export function buildTimeline(
   voice: Record<string, VoiceInfo>,
   cutouts: Record<string, Cutout>,
   values: Record<string, { value: number | string }> = {},
+  series: Partial<Content> = {},
 ): Timeline {
+  raw = { ...series, ...raw } as Content; // the reel overrides its series
   // every callout becomes its transparent cutout: tight bounds of the element + its own corner radius
   const callouts: Record<string, Rect> = {};
-  for (const [id, r] of Object.entries(raw.callouts)) {
+  for (const [id, r] of Object.entries(raw.callouts ?? {})) {
     const c = cutouts[id];
     if (!c) throw new Error(`No cutout for callout "${id}". Run: npm run cutouts`);
     callouts[id] = { screen: r.screen, x: c.x, y: c.y, w: c.w, h: c.h, src: c.src, radius: c.radius };
@@ -245,8 +275,10 @@ export function buildTimeline(
     return node;
   };
   // the video shows the prepared copies of the screenshots (recoloured by `npm run cutouts`)
-  const screens = Object.fromEntries(Object.keys(raw.screens).map((k) => [k, `reels/${name}/cutouts/_screen-${k}.png`]));
-  const content: Content = { ...raw, screens, callouts, scenes: resolve(raw.scenes) as Scene[] };
+  const screens = Object.fromEntries(Object.keys(raw.screens ?? {}).map((k) => [k, `reels/${name}/cutouts/_screen-${k}.png`]));
+  // a series (or the reel) may set the default texts of the closing `cta`; the scene's own `cta` overrides them
+  const withCta = (sc: Scene): Scene => (sc.shot === "cta" && raw.cta ? { ...sc, cta: { ...raw.cta, ...((sc.cta as object | undefined) ?? {}) } } : sc);
+  const content: Content = { ...raw, screens, callouts, scenes: (resolve(raw.scenes) as Scene[]).map(withCta) };
   let t = coverFrames(content); // the cover stands first, the scenes start after it
   const lead0 = Math.max(0, Math.round(content.anticipate ?? 0)); // motion lands on the word instead of starting on it
   const scenes = content.scenes.map((s, index): TimedScene => {

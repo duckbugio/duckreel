@@ -11,13 +11,11 @@
 // per second over the time the caption is on screen (warning only).
 // Not covered: text inside screenshots and cutouts (it is pixels), and the cover (frame 0
 // is a still preview in the feed, its own checks are in `npm run cover`).
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { FPS, loadBrand, timeline, takeReel, reelDir } from "./timeline.mjs";
+import { FPS, loadBrand, readReel, timeline, takeReel } from "./timeline.mjs";
 
 const CPS = 15, PAD = 1.5, MIN = 1.5, CAPTION_CPS = 20, EXIT = 6; // EXIT: frames of the scene exit animation
 const name = takeReel(process.argv.slice(2));
-const reel = JSON.parse(readFileSync(resolve(reelDir(name), "reel.json"), "utf8"));
+const reel = readReel(name);
 const tl = timeline(name);
 const brand = loadBrand(); // the CTA falls back to the brand's domain and button (src/shots/CtaShot.tsx)
 const end = tl.at(-1).from + tl.at(-1).frames;
@@ -43,11 +41,12 @@ tl.forEach((t, i) => {
   if (s.counter?.label) add("counter.label", s.counter.label, s.counter.at);
   if (s.meter?.label) add("meter.label", s.meter.label, s.meter.at);
   for (const c of s.callouts ?? []) if (c.after?.label) add(`after ${c.id}`, c.after.label, c.after.at, c.after.delay ?? 0);
-  if (s.cta) {
-    add("cta.headline", s.cta.headline, s.headlineAt, 0, end);
-    add("cta.feature", s.cta.feature, s.featureAt, 0, end);
-    add("cta.domain", s.cta.domain ?? brand.domain, s.domainAt, 0, end);
-    add("cta.button", s.cta.button ?? brand.cta.button, s.buttonAt, 0, end);
+  if (s.cta || s.shot === "cta") {
+    const cta = { ...(reel.cta ?? {}), ...(s.cta ?? {}) }; // a series sets the defaults, the scene overrides them
+    add("cta.headline", cta.headline, s.headlineAt, 0, end);
+    add("cta.feature", cta.feature, s.featureAt, 0, end);
+    add("cta.domain", cta.domain ?? brand.domain, s.domainAt, 0, end);
+    add("cta.button", cta.button ?? brand.cta.button, s.buttonAt, 0, end);
   }
 });
 console.log(rows.join("\n"));

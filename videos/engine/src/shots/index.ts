@@ -1,5 +1,6 @@
 import { CtaShot } from "./CtaShot";
 import { DeckShot } from "./DeckShot";
+import { CardShot, ChatShot, FlowShot, RankShot, SplitShot, StepsShot, StingShot, TilesShot } from "./explain";
 import { OutroShot } from "./OutroShot";
 import { PhoneShot } from "./PhoneShot";
 import { SwarmShot } from "./SwarmShot";
@@ -14,4 +15,13 @@ export const SHOTS: Record<string, Shot> = {
   versus: VersusShot,
   outro: OutroShot,
   cta: CtaShot,
+  // explainer shots (concept-first, `explainer` layout)
+  sting: StingShot,
+  tiles: TilesShot,
+  steps: StepsShot,
+  flow: FlowShot,
+  split: SplitShot,
+  rank: RankShot,
+  chat: ChatShot,
+  card: CardShot,
 };

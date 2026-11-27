@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import VIDEOS, reel_dir, take_reel  # noqa: E402
+from paths import VIDEOS, load_reel, reel_dir, take_reel  # noqa: E402
 FPS, SW, SH = 30, 135, 240
 BAND = int(SH * 340 / 1920)
 DIFF, LEVEL = 18, 1.5
@@ -23,7 +23,7 @@ DIFF, LEVEL = 18, 1.5
 def main():
     name = take_reel(sys.argv[1:])
     reel = reel_dir(name)
-    cfg = json.loads((reel / "reel.json").read_text())
+    cfg = load_reel(name)
     video = reel / f"{os.environ.get('OUTPUT') or cfg['output']}.mp4"
     raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(video), "-vf", f"scale={SW}:{SH},format=gray", "-f", "rawvideo", "-"])
     n = len(raw) // (SW * SH)

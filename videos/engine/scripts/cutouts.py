@@ -38,7 +38,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import ENGINE as ROOT, GENERATED, OUT, PUBLIC, load_brand, reel_dir, take_reel  # noqa: E402
+from paths import ENGINE as ROOT, GENERATED, OUT, PUBLIC, load_brand, load_reel, reel_dir, take_reel  # noqa: E402
 SS = 4  # supersampling for anti-aliased masks
 
 
@@ -230,7 +230,7 @@ def on_checker(img: Image.Image, scale=1.0, margin=40):
 def main():
     name = take_reel(sys.argv[1:])
     reel = reel_dir(name)
-    cfg = json.loads((reel / "reel.json").read_text())
+    cfg = load_reel(name)
     pub = PUBLIC / "reels" / name / "cutouts"
     prev = OUT / "cutouts" / name
     GENERATED.mkdir(parents=True, exist_ok=True)
@@ -240,12 +240,12 @@ def main():
             f.unlink()
     shots, manifest, previews = {}, {}, []
     tokens = style_tokens()
-    for key, file in cfg["screens"].items():  # prepared screens: recoloured copies the video actually shows
+    for key, file in cfg.get("screens", {}).items():  # prepared screens: recoloured copies the video actually shows
         shots[key], n = recolor(Image.open(reel / file).convert("RGB"), cfg.get("recolor"), tokens)
         shots[key].save(pub / f"_screen-{key}.png")
         if cfg.get("recolor"):
             print(f"screen {key}: recoloured {n} px")
-    for cid, c in cfg["callouts"].items():
+    for cid, c in cfg.get("callouts", {}).items():
         img, tight, radius, mode, note = cut(shots[c["screen"]], c)
         img.save(pub / f"{cid}.png")
         manifest[cid] = {"src": f"reels/{name}/cutouts/{cid}.png", **tight, "radius": round(radius, 1), "mode": mode}
@@ -254,6 +254,9 @@ def main():
         previews.append((cid, p))
         print(f"{cid:12s} {mode:5s} {tight['w']:4d}x{tight['h']:<4d} r={radius:5.1f}  {note}")
     (GENERATED / f"{name}.cutouts.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n")
+    if not previews:
+        print("no callouts")
+        return
     # one sheet with everything, 3 columns
     cols, cell = 3, 620
     rows = math.ceil(len(previews) / cols)

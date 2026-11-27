@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { BRAND_DIR, GENERATED, PUBLIC, ROOT, VIDEOS, loadBrand, readJson, reelDir, takeReel, timeline, words } from "./timeline.mjs";
+import { BRAND_DIR, FPS, GENERATED, PUBLIC, ROOT, VIDEOS, loadBrand, readJson, readReel, reelDir, takeReel, timeline, words } from "./timeline.mjs";
 import { FONT_WEIGHTS, fontModule, prepare } from "./prepare.mjs";
 import { findRefs, resolveValues, valueKey } from "./values.mjs";
 
@@ -13,9 +13,9 @@ const name = takeReel(process.argv.slice(2));
 const dir = reelDir(name);
 prepare(); // registry of reels, shared assets and voice clips into engine/public
 const W = 1080, H = 1920, CAPTION_BOTTOM = 330, UI_ZONE = 320;
-const SHOTS = ["swarm", "deck", "phone", "versus", "outro", "cta"]; // keep in sync with src/shots/index.ts
+const SHOTS = ["swarm", "deck", "phone", "versus", "outro", "cta", "sting", "tiles", "steps", "flow", "split", "rank", "chat", "card"]; // keep in sync with src/shots/index.ts
 const TRANSITIONS = ["cut", "push-up", "push-left", "zoom", "flip", "wipe", "expand"];
-const WORD_KEYS = ["at", "tapAt", "when", "openAt", "closeAt", "strikeAt", "dealAt", "waveAt", "recapAt", "subtitleAt", "sealAt", "headlineAt", "domainAt", "buttonAt"];
+const isWordKey = (k) => /^(at|when|until)$|At$/.test(k); // every beat field is a word index
 const ID_KEYS = ["id", "focus", "from"]; // fields that name a callout
 const ID_LISTS = ["items", "cards"];
 
@@ -23,7 +23,11 @@ const errors = [], warnings = [];
 const err = (where, msg) => errors.push(`${where}: ${msg}`);
 const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
 
-const content = readJson(resolve(dir, "reel.json"));
+const content = readReel(name); // reel.json over its series (videos/series/<id>.json)
+content.screens ??= {};
+content.callouts ??= {};
+const explainer = content.layout === "explainer";
+if (content.layout && !["promo", "explainer"].includes(content.layout)) err("layout", `"${content.layout}" is not a layout. Known: promo, explainer`);
 
 /* ---- the project's brand: videos/brand/brand.json over engine/brand.defaults.json ---- */
 const brand = loadBrand();
@@ -129,6 +133,7 @@ const transitionsUsed = {};
     else if (v.starts.length !== n) err(at, `voice has ${v.starts.length} word timings, caption has ${n} words. Run: npm run voice -- --reel ${name} ${s.id}`);
     if (!existsSync(resolve(dir, `voice/${s.id}.mp3`))) err(at, `reels/${name}/voice/${s.id}.mp3 is missing. Run: npm run voice -- --reel ${name} ${s.id}`);
   }
+  if (s.chapter !== undefined && !(content.chapters ?? [])[s.chapter]) err(`${at}.chapter`, `chapter ${s.chapter} is not in "chapters"`);
   if (s.screen && !content.screens[s.screen]) err(`${at}.screen`, `"${s.screen}" is not in "screens"`);
 
   const callout = (id, where) => {
@@ -139,7 +144,7 @@ const transitionsUsed = {};
     if (!node || typeof node !== "object" || node.fromScreen) return;
     for (const [k, val] of Object.entries(node)) {
       const p = `${path}.${k}`;
-      if (WORD_KEYS.includes(k) && typeof val === "number" && (val < -1 || val >= n || !Number.isInteger(val)))
+      if (isWordKey(k) && typeof val === "number" && (val < -1 || val >= n || !Number.isInteger(val)))
         err(p, `word ${val} does not exist — "${words(s.caption).join(" ")}" has words 0…${n - 1}`);
       if (ID_KEYS.includes(k) && path !== at) callout(val, p);
       if (ID_LISTS.includes(k) && Array.isArray(val)) val.forEach((id, j) => callout(id, `${p}[${j}]`));
@@ -152,7 +157,7 @@ const transitionsUsed = {};
           const w = node.w ?? node.size ?? 0;
           const h = c && node.w ? (c.h * node.w) / c.w : (node.size ?? 0);
           const top = val.y * H - h / 2, bottom = val.y * H + h / 2;
-          if (h && top < CAPTION_BOTTOM) warn(p, `top edge at ${Math.round(top)}px is inside the caption band (0…${CAPTION_BOTTOM}px)`);
+          if (h && !explainer && top < CAPTION_BOTTOM) warn(p, `top edge at ${Math.round(top)}px is inside the caption band (0…${CAPTION_BOTTOM}px)`);
           if (h && bottom > H - UI_ZONE) warn(p, `bottom edge at ${Math.round(bottom)}px is in the bottom ${UI_ZONE}px that Reels/Shorts UI covers`);
           if (w && (val.x * W - w / 2 < -40 || val.x * W + w / 2 > W + 40)) warn(p, `sticks out of the frame sideways`);
         }
@@ -165,7 +170,7 @@ const transitionsUsed = {};
 // two caption lines at most: about 26 characters fit a line at the promo caption size
 content.scenes.forEach((s, i) => {
   const n = words(s.caption ?? "").join(" ").length;
-  if (n > 52) warn(`scenes[${i}] (${s.id}).caption`, `${n} characters will not fit two lines (about 52). Shorten it or split the scene`);
+  if (n > 52 && !explainer) warn(`scenes[${i}] (${s.id}).caption`, `${n} characters will not fit two lines (about 52). Shorten it or split the scene`);
 });
 // the cover: frame 0, the still preview of a feed
 for (const [where, c] of [["cover", content.cover], ...Object.entries(content.coverVariants ?? {}).map(([k, v]) => [`coverVariants.${k}`, v])]) {
@@ -186,15 +191,70 @@ for (const [where, c] of [["cover", content.cover], ...Object.entries(content.co
   for (const a of c.around ?? []) if (!content.callouts?.[a.id]) err(`${where}.around`, `unknown callout "${a.id}"`);
   if (c.hero?.type === "phone" && !content.screens?.[c.hero.screen]) err(`${where}.hero.screen`, `unknown screen "${c.hero.screen}"`);
 }
-if (!content.cover) warn("cover", `no "cover": frame 0 of the video is the preview a feed shows, design it (see the Cover section of the skill)`);
+if (!content.cover && !explainer) warn("cover", `no "cover": frame 0 of the video is the preview a feed shows, design it (see the Cover section of the skill)`);
 // one payoff per beat: a button that changes state and a toast saying the same thing are two elements for one message
 content.scenes.forEach((s, i) => {
   if (s.toast && (s.callouts ?? []).some((c) => c.after)) warn(`scenes[${i}] (${s.id})`, `a callout changes state ("after") and a toast pops in the same scene: two elements say one thing. Keep the state change, drop "toast"`);
 });
-for (const [t, ids] of Object.entries(transitionsUsed)) if (ids.length > 1) warn("transitions", `"${t}" is used ${ids.length} times (${ids.join(", ")}) — the rule is once per reel`);
+for (const [t, ids] of Object.entries(transitionsUsed)) if (ids.length > 1 && !explainer) warn("transitions", `"${t}" is used ${ids.length} times (${ids.join(", ")}) — the rule is once per reel`);
 for (const [i, r] of (content.recolor ?? []).entries()) {
   const tokens = brand.colors;
   for (const k of ["from", "to"]) if (!/^#[0-9a-fA-F]{6}$/.test(tokens[r[k]] ?? r[k] ?? "")) err(`recolor[${i}].${k}`, `"${r[k]}" is neither a colour token (${Object.keys(tokens).join(", ")}) nor a #rrggbb colour`);
+}
+/* ---- reading time: text on the stage must stay long enough to be read ----
+   need = max(1.2 s, 0.35 s per word + 0.6 s). Silent reading runs at 200-250 words a minute
+   (0.25-0.3 s a word); the viewer is also listening, so a bit slower, plus 0.6 s to find the text.
+   The clock starts when the text is fully there (after its entrance or typing) and runs to the end
+   of the scene, plus the following scenes that keep the same text on screen.
+   An error in the explainer layout (the picture is the lesson), a warning in promo reels. */
+const stageTexts = (s) => {
+  const out = [];
+  const add = (text, at, cps, delay = 0) => {
+    if (typeof text === "string" && text.trim()) out.push({ text: text.trim(), at: at ?? -1, cps, delay });
+  };
+  const stamp = () => s.stamp && add(s.stamp.text, s.stamp.at ?? 0, 0, s.stamp.delay ?? 0);
+  if (["tiles", "flow", "steps", "rank", "card"].includes(s.shot)) add(s.title, s.at ?? 0);
+  if (s.shot === "tiles") (s.tiles ?? []).forEach((t) => add(t.label, t.at)), stamp();
+  if (s.shot === "flow") (s.nodes ?? []).forEach((t) => add(t.label, t.at)), stamp();
+  if (s.shot === "steps") (s.rows ?? []).forEach((r) => add([r.text, r.note].filter(Boolean).join(" "), r.at));
+  if (s.shot === "split") {
+    (s.doc?.lines ?? []).forEach((l) => add(l, s.at));
+    if (s.noteAt !== undefined) add(s.note, s.noteAt);
+    if (s.storeAt !== undefined) add(s.store?.label, s.storeAt);
+  }
+  if (s.shot === "rank") add(s.query, s.at), (s.rows ?? []).forEach((r) => add(r.label, s.at));
+  if (s.shot === "chat") {
+    if (s.question) add(s.question.text, s.question.at, 34);
+    if (s.answer) add(s.answer.text, s.answer.at, 36);
+    (s.sources?.labels ?? []).forEach((l) => add(l, s.sources.at));
+    stamp();
+  }
+  if (s.shot === "card") (s.rows ?? []).forEach((r) => add([r.tag, r.text].filter(Boolean).join(" "), r.at));
+  if (s.shot === "cta" && explainer) {
+    const c = { ...(content.cta ?? {}), ...(s.cta ?? {}) };
+    add(c.headline, s.headlineAt ?? 0), add(c.feature, s.featureAt ?? s.headlineAt ?? 0), add(c.domain ?? brand.domain, s.domainAt ?? 1, 26), add(c.button ?? brand.cta.button, s.buttonAt ?? 2);
+  }
+  return out;
+};
+if (!errors.length) {
+  const tl = timeline(name);
+  const need = (text) => Math.max(1.2, text.split(/\s+/).length * 0.35 + 0.6);
+  const report = explainer ? err : warn;
+  content.scenes.forEach((s, i) => {
+    const t = tl[i];
+    const dur = t.frames / FPS;
+    const cap = words(s.caption ?? "").length * 0.3 + 0.3; // captions are heard while they are read
+    if (explainer && dur + 0.05 < cap) warn(`scenes[${i}] (${s.id}).caption`, `${words(s.caption).length} words need ${cap.toFixed(1)}s on screen, the scene lasts ${dur.toFixed(1)}s. Add "hold" or split the line`);
+    for (const item of stageTexts(s)) {
+      if (item.at < 0) continue; // counted where it first appeared
+      const from = (t.words[Math.min(item.at, t.words.length - 1)].frame - t.from + (item.delay ?? 0)) / FPS + 0.3 + (item.cps ? item.text.length / item.cps : 0);
+      let have = dur - from;
+      for (let k = i + 1; k < content.scenes.length && stageTexts(content.scenes[k]).some((x) => x.text === item.text && x.at < 0); k++) have += tl[k].frames / FPS;
+      const want = need(item.text);
+      if (have + 0.05 < want)
+        report(`scenes[${i}] (${s.id})`, `"${item.text}" is readable for ${have.toFixed(1)}s, needs ${want.toFixed(1)}s. Add "hold": ${(Math.ceil((want - have + (s.hold ?? 0)) * 10) / 10).toFixed(1)}, show it earlier, or shorten it`);
+    }
+  });
 }
 const HIGHLIGHTS = ["current", "A", "B", "C", "D"]; // keep in sync with HIGHLIGHTS in src/timeline.ts
 const hlName = typeof content.highlight === "string" ? content.highlight : content.highlight?.preset;
@@ -226,7 +286,8 @@ if (content.music && !existsSync(resolve(PUBLIC, "shared", content.music))) err(
   if (!(content.scenes ?? []).some((s) => s.breath)) warn("pace", `no scene declares a breath ("breath": true with "hold" 0.4 to 0.6 s), usually right before the payoff`);
 }
 // camera: at least four different poses, and the payoff hero takes a third of the frame height or most of its width
-{
+// (promo reels; an explainer teaches with pictures, not camera moves)
+if (!explainer) {
   const poses = new Set();
   for (const s of content.scenes ?? []) for (const c of [s.camera, s.camera?.then].filter(Boolean)) poses.add(JSON.stringify([c.zoom, c.rx, c.ry, c.rz, c.focus, c.at?.x, c.at?.y]));
   if (poses.size < 4) warn("camera", `${poses.size} different camera poses: use at least four moves in a reel`);

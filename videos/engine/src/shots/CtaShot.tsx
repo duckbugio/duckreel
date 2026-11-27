@@ -3,10 +3,10 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { rgb } from "../brand";
 import { TouchDot, Typing } from "../components/Fx";
 import { BRAND } from "../generated/brand";
-import { fontFamily } from "../lib/context";
+import { fontFamily, useReel } from "../lib/context";
 import { float, pop, ramp, SPRING } from "../lib/motion";
 import { shadowBox } from "../lib/shadow";
-import { H, STYLE, W } from "../timeline";
+import { H, layoutOf, STYLE, W } from "../timeline";
 import { field, Shot, ShotProps } from "./types";
 
 /**
@@ -19,6 +19,9 @@ import { field, Shot, ShotProps } from "./types";
  * Optional "feature" (+ "featureAt"): one line under the headline naming the feature that lures.
  * Optional "kicker" (+ "kickerAt"): a small badge over the headline ("free"), subordinate to it.
  * The ending is about one feature: the headline names it, never a slogan of the whole service.
+ * A series (or the reel) sets the defaults in its top-level `cta`; the scene's `cta` overrides any of
+ * them (merged in src/timeline.ts). Optional "cy" (0…1): the card's vertical centre (default 0.56,
+ * 0.4 in the explainer layout).
  */
 type Cta = { headline: string; feature?: string; kicker?: string; domain: string; button?: string; logo?: string };
 
@@ -32,6 +35,7 @@ const CtaView: React.FC<ShotProps> = ({ scene }) => {
   const frame = useCurrentFrame();
   const abs = scene.from + frame;
   const cta = ctaOf(scene);
+  const { content } = useReel();
   const hAt = scene.w(field<number>(scene, "headlineAt", 0));
   const dAt = scene.w(field<number>(scene, "domainAt", 1));
   const bAt = scene.w(field<number>(scene, "buttonAt", 2));
@@ -47,7 +51,7 @@ const CtaView: React.FC<ShotProps> = ({ scene }) => {
   const press = frame >= tapAt - 2 && frame < tapAt + 8 ? Math.sin((Math.PI * (frame - tapAt + 2)) / 10) : 0;
   const breathe = 1 + 0.025 * Math.sin(abs / 9);
   const fl = float(abs, 2, 10);
-  const cy = 0.56 * H;
+  const cy = field<number>(scene, "cy", layoutOf(content).header ? 0.4 : 0.56) * H;
   return (
     <AbsoluteFill style={{ fontFamily }}>
       {/* rings spreading from the button: gentle, constant motion behind the card */}

@@ -12,3 +12,5 @@ node scripts/timeline.mjs --reel "$REEL" | while read ID START DUR; do
   ffmpeg -y -v error -ss "$START" -t "$DUR" -i "$REEL_DIR/$OUT.mp4" -vf "fps=6,scale=270:-2,tile=8x$ROWS" -frames:v 1 "$DIR/$ID.jpg" < /dev/null
   echo "videos/out/qa/$REEL/$ID.jpg  ${START}s +${DUR}s"
 done
+# explainer scenes: also check that every picture stays inside the safe area (no-op for promo reels)
+node scripts/fit.mjs --reel "$REEL"

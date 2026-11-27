@@ -1,6 +1,7 @@
 // Build the generated parts of the engine from what is committed. Idempotent and cheap;
 // `npm run validate` (and through it render / studio / still / check) runs it every time.
-//   src/generated/reels.ts          registry: every folder in videos/reels/ with a reel.json
+//   src/generated/reels.ts          registry: every folder in videos/reels/ with a reel.json,
+//                                   merged with its series defaults (videos/series/<id>.json)
 //   src/generated/brand.ts          the project's brand (videos/brand/brand.json over brand.defaults.json) and its font
 //   public/shared/brand/*           copied from videos/brand (the logo)
 //   public/shared/{sfx,music}/*     synthesized by scripts/audio.py when missing
@@ -10,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BRAND_DIR, GENERATED, PUBLIC, ROOT, VIDEOS, listReels, loadBrand } from "./timeline.mjs";
+import { BRAND_DIR, GENERATED, PUBLIC, ROOT, SERIES_DIR, VIDEOS, listReels, loadBrand, readJson } from "./timeline.mjs";
 
 export { listReels };
 
@@ -24,11 +25,15 @@ const writeIfChanged = (file, text) => {
 
 const ident = (name) => name.replace(/[^a-zA-Z0-9]+(.)?/g, (_, c) => (c ? c.toUpperCase() : ""));
 
-/** Import path from src/generated/ to a file in the project's reels folder (it may live outside the engine). */
-const fromGenerated = (...p) => {
-  const r = relative(GENERATED, resolve(VIDEOS, "reels", ...p)).split(sep).join("/");
+/** Import path from src/generated/ to a file of the project (it may live outside the engine). */
+const importPath = (file) => {
+  const r = relative(GENERATED, file).split(sep).join("/");
   return r.startsWith(".") ? r : `./${r}`;
 };
+const fromGenerated = (...p) => importPath(resolve(VIDEOS, "reels", ...p));
+
+/** The series a reel belongs to ("series" in its reel.json), if any. */
+const seriesOf = (name) => readJson(resolve(VIDEOS, "reels", name, "reel.json")).series;
 
 export function prepare() {
   const reels = listReels();
@@ -53,13 +58,25 @@ export function prepare() {
         `import ${id}Voice from "${fromGenerated(name, "voice.json")}";`,
         `import ${id}Values from "${fromGenerated(name, "values.json")}";`,
         `import ${id}Cutouts from "./${name}.cutouts.json";`,
+        ...(seriesOf(name) ? [`import ${id}Series from "${importPath(resolve(SERIES_DIR, `${seriesOf(name)}.json`))}";`] : []),
       ];
     }),
+    "",
+    "// A reel that is not ready (no voice yet, no cutouts) must not break the others.",
+    "const safe = (name: string, build: () => Timeline): Timeline[] => {",
+    "  try {",
+    "    return [build()];",
+    "  } catch (e) {",
+    "    console.warn(`reel ${name} skipped: ${(e as Error).message}`);",
+    "    return [];",
+    "  }",
+    "};",
     "",
     "export const REELS: Timeline[] = [",
     ...reels.map((name) => {
       const id = ident(name);
-      return `  buildTimeline("${name}", ${id} as unknown as Content, ${id}Voice as unknown as Record<string, VoiceInfo>, ${id}Cutouts as unknown as Record<string, Cutout>, ${id}Values as unknown as Record<string, { value: number | string }>),`;
+      const series = seriesOf(name) ? `, ${id}Series as unknown as Partial<Content>` : "";
+      return `  ...safe("${name}", () => buildTimeline("${name}", ${id} as unknown as Content, ${id}Voice as unknown as Record<string, VoiceInfo>, ${id}Cutouts as unknown as Record<string, Cutout>, ${id}Values as unknown as Record<string, { value: number | string }>${series})),`;
     }),
     "];",
     "",

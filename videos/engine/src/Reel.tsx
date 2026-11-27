@@ -4,11 +4,12 @@ import { TransitionSeries } from "@remotion/transitions";
 import { Background } from "./components/Background";
 import { Caption } from "./components/Caption";
 import { Cover } from "./components/Cover";
+import { SeriesHeader } from "./components/SeriesHeader";
 import { fontFamily, ReelContext } from "./lib/context";
 import { transitionFor } from "./lib/transitions";
 import { SHOTS } from "./shots";
 import { cueGain, hushes, musicEnvelope, plan } from "./lib/sound";
-import { coverFrames, H, Timeline, TRANSITION_FRAMES, W } from "./timeline";
+import { coverFrames, H, layoutOf, Timeline, TRANSITION_FRAMES, W } from "./timeline";
 
 /** Where an `expand` transition opens from: the previous scene's callout named in `expandFrom`, as it sits in the frame. */
 const expandBox = (t: Timeline, i: number) => {
@@ -52,6 +53,7 @@ export const Reel: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
           })}
         </TransitionSeries>
         </Sequence>
+        {layoutOf(content).header && frame >= cover && <SeriesHeader />}
         {frame >= cover && <Caption />}
         <Cover />
 

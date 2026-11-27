@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOT, loadBrand, readJson, reelDir, takeReel } from "./timeline.mjs";
+import { ROOT, loadBrand, readJson, readReel, reelDir, takeReel } from "./timeline.mjs";
 
 export const valueKey = (v) => `${v.fromScreen}|${v.pattern ?? ""}|${v.as ?? "number"}`;
 
@@ -40,7 +40,7 @@ export function findRefs(node, path = "", out = []) {
 /** -> { values: {key: {value, line, hash}}, report: [{path, key, value, source, error}] } */
 export function resolveValues(name) {
   const dir = reelDir(name);
-  const content = readJson(resolve(dir, "reel.json"));
+  const content = readReel(name);
   const cachePath = resolve(dir, "values.json");
   const cache = readJson(cachePath, {});
   const values = {}, report = [], shaOf = {};

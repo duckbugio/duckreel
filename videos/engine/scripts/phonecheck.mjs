@@ -6,12 +6,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { FPS, OUT, ROOT, readJson, reelDir, takeReel, timeline } from "./timeline.mjs";
+import { FPS, OUT, ROOT, readReel, takeReel, timeline } from "./timeline.mjs";
 
 const argv = process.argv.slice(2);
 const name = takeReel(argv);
 const reuse = argv.includes("--reuse"); // measure the renders of the last run again
-const content = readJson(resolve(reelDir(name), "reel.json"));
+const content = readReel(name);
 const dir = resolve(OUT, "phonecheck");
 mkdirSync(dir, { recursive: true });
 execFileSync("node", ["scripts/validate.mjs", "--reel", name], { cwd: ROOT, stdio: "ignore" });

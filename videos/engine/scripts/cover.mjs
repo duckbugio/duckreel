@@ -7,11 +7,11 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { OUT, ROOT, readJson, reelDir, takeReel } from "./timeline.mjs";
+import { OUT, ROOT, readReel, reelDir, takeReel } from "./timeline.mjs";
 
 const argv = process.argv.slice(2);
 const name = takeReel(argv);
-const content = readJson(resolve(reelDir(name), "reel.json"));
+const content = readReel(name);
 const variants = argv.includes("--variants");
 execFileSync("node", ["scripts/validate.mjs", "--reel", name], { cwd: ROOT, stdio: "ignore" });
 

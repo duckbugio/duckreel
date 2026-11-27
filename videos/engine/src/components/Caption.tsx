@@ -2,7 +2,7 @@ import React from "react";
 import { getInputProps, interpolate, useCurrentFrame } from "remotion";
 import { fontFamily, useReel } from "../lib/context";
 import { CLAMP, EASE, pop, ramp, SPRING } from "../lib/motion";
-import { resolveHighlight, STYLE } from "../timeline";
+import { layoutOf, resolveHighlight, STYLE } from "../timeline";
 
 /** House style: no full stop at the end of a sentence on screen. The voice still gets it (pause + intonation).
  *  A full stop inside a caption ("Acme. Inbox on your phone") becomes a line break instead. */
@@ -47,16 +47,16 @@ export const Caption: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        top: STYLE.captionTop,
-        left: 64,
-        right: 64,
-        height: STYLE.captionSize * 1.36 * 2,
+        top: layoutOf(content).captionTop,
+        left: layoutOf(content).header ? 56 : 64,
+        right: layoutOf(content).header ? 56 : 64,
+        height: layoutOf(content).captionSize * 1.36 * 2,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         fontFamily,
         fontWeight: 700,
-        fontSize: STYLE.captionSize,
+        fontSize: layoutOf(content).captionSize,
         lineHeight: 1.36,
         letterSpacing: -0.5,
         opacity: enter,

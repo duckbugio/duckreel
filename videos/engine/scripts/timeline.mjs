@@ -1,6 +1,7 @@
 // Scene timing for the scripts. MUST mirror src/timeline.ts (LEAD_FIRST, LEAD, GAP, FPS).
 // Also the one place where the scripts learn the layout:
-//   videos/engine (this project) · videos/brand (the project's brand) · videos/reels/<name> (one reel) · videos/out (scratch)
+//   videos/engine (this project) · videos/brand (the project's brand) · videos/series/<id>.json (a series)
+//   · videos/reels/<name> (one reel) · videos/out (scratch)
 // CLI: node scripts/timeline.mjs [--reel <name>]  ->  "<id> <startSec> <durSec>" per scene
 //      node scripts/timeline.mjs --default-reel   ->  the reel used when --reel is not given
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -15,6 +16,7 @@ export const GENERATED = resolve(ROOT, "src/generated"); // generated: registry 
 export const OUT = resolve(VIDEOS, "out");
 export const BRAND_DIR = resolve(VIDEOS, "brand"); // brand.json, the logo and other brand assets
 export const BRAND_FILE = resolve(BRAND_DIR, "brand.json");
+export const SERIES_DIR = resolve(VIDEOS, "series"); // <series>.json: defaults shared by the episodes of a series
 
 const merge = (base, over) => {
   const out = { ...base };
@@ -86,13 +88,29 @@ export const readJson = (p, fallback) => {
 
 export const words = (caption) => caption.replace(/\*/g, "").split(/\s+/).filter(Boolean);
 
+/** The config of a series: videos/series/<id>.json. */
+export const readSeries = (id) => {
+  const file = resolve(SERIES_DIR, `${id}.json`);
+  if (!existsSync(file)) {
+    console.error(`No series "${id}": ${file} not found`);
+    process.exit(2);
+  }
+  return readJson(file);
+};
+
+/** reel.json with the defaults of its series (videos/series/<id>.json) underneath. Mirror: load_reel() in scripts/paths.py. */
+export const readReel = (name) => {
+  const reel = readJson(resolve(reelDir(name), "reel.json"));
+  return reel.series ? { ...readSeries(reel.series), ...reel } : reel;
+};
+
 /** Frames the cover stands before the first scene (mirrors coverFrames in src/timeline.ts). */
 export const coverFrames = (c) => (c.cover ? Math.round((c.cover.hold ?? 0.5) * FPS) : 0);
 
 /** [{id, caption, from, frames, words: [{text, frame}]}] in absolute frames */
 export function timeline(name) {
   const dir = reelDir(name);
-  const content = readJson(resolve(dir, "reel.json"));
+  const content = readReel(name);
   const voice = readJson(resolve(dir, "voice.json"), {});
   let t = coverFrames(content);
   return content.scenes.map((s, i) => {

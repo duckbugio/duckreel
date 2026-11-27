@@ -21,7 +21,9 @@
     "deadframes": ".venv/bin/python scripts/deadframes.py",
     "phonecheck": "node scripts/phonecheck.mjs",
     "cover": "node scripts/cover.mjs",
-    "check": "node scripts/prepare.mjs && tsc -p ."
+    "check": "node scripts/prepare.mjs && tsc -p .",
+    "fit": "node scripts/fit.mjs",
+    "pron": ".venv/bin/python scripts/pron.py"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",

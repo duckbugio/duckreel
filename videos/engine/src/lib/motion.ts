@@ -25,7 +25,7 @@ export const pop = (frame: number, at: number, config: object = SPRING.pop, dura
 
 /** 0→1 eased ramp between two frames. */
 export const ramp = (frame: number, from: number, to: number, easing = EASE.out) =>
-  interpolate(frame, [from, Math.max(from + 1, to)], [0, 1], { ...CLAMP, easing });
+  !Number.isFinite(from) ? 0 : interpolate(frame, [from, Math.max(from + 1, to)], [0, 1], { ...CLAMP, easing });
 
 /** Slow idle float so nothing is ever perfectly still. `seed` de-syncs neighbours. */
 export const float = (absFrame: number, seed = 0, amp = 6) => ({

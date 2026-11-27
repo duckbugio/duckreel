@@ -3,6 +3,7 @@
 videos/
   engine/            this project: code, generated public/ and src/generated/
   brand/             the project's brand: brand.json, logo
+  series/<id>.json   defaults shared by the episodes of a series
   reels/<name>/      one reel: reel.json, screens/, voice/, voice.json, values.json, final mp4
   out/               scratch: QA sheets, cutout previews, grids (not committed)
 """
@@ -17,6 +18,7 @@ PUBLIC = ENGINE / "public"  # generated: what Remotion serves
 GENERATED = ENGINE / "src" / "generated"  # generated: registry + cutout manifests
 OUT = VIDEOS / "out"
 BRAND_FILE = VIDEOS / "brand" / "brand.json"
+SERIES = VIDEOS / "series"
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -54,6 +56,17 @@ def take_reel(args: list) -> str:
         del args[i:i + 2]
         return name
     return default_reel()
+
+
+def load_reel(name: str) -> dict:
+    """reel.json with the defaults of its series (videos/series/<id>.json) underneath. Mirror of readReel() in timeline.mjs."""
+    reel = json.loads((reel_dir(name) / "reel.json").read_text())
+    if reel.get("series"):
+        f = SERIES / f"{reel['series']}.json"
+        if not f.exists():
+            raise SystemExit(f"No series '{reel['series']}': {f} not found")
+        return {**json.loads(f.read_text()), **reel}
+    return reel
 
 
 def reel_dir(name: str) -> Path:

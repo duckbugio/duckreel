@@ -72,6 +72,11 @@ jobs:
             for id in $(grep -oE '"id": *"s[0-9]+"' "${reel}reel.json" | grep -oE 's[0-9]+' | sort -u); do
               test -f "${reel}voice/$id.mp3" || { echo "videos/reels/$name: voice/$id.mp3 is missing" >&2; exit 1; }
             done
+            # a reel that names a series needs the series file
+            series="$(grep -oE '"series": *"[^"]+"' "${reel}reel.json" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/' || true)"
+            if [ -n "$series" ]; then
+              test -f "videos/series/$series.json" || { echo "videos/reels/$name: series $series is missing" >&2; exit 1; }
+            fi
             # house style: no long dashes in captions
             if grep -nE '"(caption|say)":' "${reel}reel.json" | grep -F -e '—' -e '–'; then
               echo "videos/reels/$name: long dash in a caption" >&2
