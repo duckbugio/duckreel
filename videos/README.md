@@ -1,7 +1,7 @@
 # Engine and project folder
 
-Short vertical promo reels about an app's features, rendered with
-[Remotion](https://www.remotion.dev/). The rules for making them are the
+Short vertical promo reels about an app's features, and episodes of explainer series
+that teach one technical concept, rendered with [Remotion](https://www.remotion.dev/). The rules for making them are the
 [`duckreel`](../skills/duckreel/SKILL.md) skill; this folder is the tool plus an empty project:
 your brand and your reels. A worked example (DuckBug's brand notes and a reel
 script) is in [`../examples/duckbug`](../examples/duckbug/README.md). To start, see
@@ -11,13 +11,14 @@ script) is in [`../examples/duckbug`](../examples/duckbug/README.md). To start, 
 videos/
   engine/                     shared by every reel; knows nothing about a product
     src/                      shots, components, motion/shadow presets, STYLE tokens
-    scripts/                  voice, capture, grid, cutouts, validate, render, sheets, deadframes, phonecheck, sfx
+    scripts/                  voice, capture, grid, cutouts, validate, render, sheets, deadframes, phonecheck, fit, pron, sfx
     brand.defaults.json       neutral values for whatever brand.json leaves out
     package.json, requirements.txt
   brand/                      your project (or DUCKREEL_PROJECT/brand, see below)
     brand.json                colours, font, logo, domain, voice, language, pronunciations
     logo.png
     README.md                 brand notes: glossary, how the name is written and spoken
+  series/                     optional: <id>.json, defaults shared by the episodes of a series (title, layout, voice, CTA)
   reels/
     <name>/                   one reel: reel.json, screens/, voice/, voice.json, values.json, the render, README
   out/                        scratch: QA sheets, cutout previews (not committed)
@@ -123,11 +124,11 @@ runs on neutral defaults (blue accent, no logo, an English voice) and says so.
 
 ## Keep your reels in your own repository
 
-The engine looks for `brand/` and `reels/` next to itself (`videos/`). To keep them in
+The engine looks for `brand/`, `series/` and `reels/` next to itself (`videos/`). To keep them in
 your app's repository instead, point it at that folder; the engine stays in its clone:
 
 ```bash
-export DUCKREEL_PROJECT=~/code/my-app/promo   # holds brand/ and reels/; out/ is created there
+export DUCKREEL_PROJECT=~/code/my-app/promo   # holds brand/, series/ and reels/; out/ is created there
 cd ~/code/duckreel/videos/engine
 npm run validate -- --reel inbox
 npm run render -- --reel inbox                # writes ~/code/my-app/promo/reels/inbox/inbox.mp4
@@ -170,13 +171,15 @@ after `--`: `npm run render -- --reel inbox`.
 |---|---|
 | `npm run capture -- <screen>` | clean simulator screenshot into `reels/<name>/screens/<screen>.png` (9:41 status bar). `SIM=<udid>` picks a simulator |
 | `npm run grid -- <screen>` | pixel grid over a screenshot into `out/grid-<screen>.png`, to read callout rectangles |
-| `npm run voice [-- s3 s7]` | synthesizes voice clips and word timings for all or some scenes |
+| `npm run voice [-- s3 s7]` | synthesizes voice clips and word timings for all or some scenes. `VOICE_PAUSE=12` paces the requests for a long script (the service throttles bursts); timings are saved after every clip |
 | `npm run cutouts` | cuts callouts out of the screenshots; previews in `out/cutouts/<name>/_all.png` |
 | `npm run validate` | prepares generated files, checks `reel.json`, prints values read from the screens. Runs before `render`, `studio`, `still` |
 | `npm run studio` | live preview |
 | `npm run render` | renders and masters to -16 LUFS into `reels/<name>/<output>.mp4` (temp file, checked, then moved in; `OUTPUT=<name>` for a new cut) |
-| `npm run sheets` | contact sheets per scene into `out/qa/<name>/` |
-| `npm run deadframes` | finds stretches where nothing moves |
+| `npm run sheets` | contact sheets per scene into `out/qa/<name>/`, then the `fit` check |
+| `npm run deadframes` | finds stretches where nothing moves (0.6 s by default, 1.6 s in the `explainer` layout) |
+| `npm run fit` | explainer scenes: renders the settled frame of each in QA mode and fails if anything leaves the 64 px safe area or a text is clipped; stills in `out/fit/<name>/` |
+| `npm run pron -- "text" ...` | test clips of doubtful words into `out/pron/` for a person to hear, in the reel's voice |
 | `npm run readcheck` | checks that every text the engine draws stays on screen long enough to read (letters / 15 + 1.5 s) |
 | `npm run blankframes` | finds runs of frames with only background (an empty transition) |
 | `npm run soundsheet` | prints the sound plan per scene: cues, families, ducking, hushes, J/L-cuts |
@@ -191,6 +194,7 @@ after `--`: `npm run render -- --reel inbox`.
 | Files | Status | Why |
 |---|---|---|
 | `brand/brand.json`, `brand/logo.png`, `brand/README.md` | committed | the project's brand |
+| `series/<id>.json` | committed | defaults of a series |
 | `reels/<name>/reel.json`, `screens/` | committed | the source of the reel |
 | `reels/<name>/voice/*.mp3`, `voice.json` | committed | the speech service is remote and not reproducible; timings must match the audio |
 | `reels/<name>/values.json` | committed | cache of numbers read off the screens, keyed by screenshot hash; lets machines without macOS render |
@@ -213,12 +217,48 @@ after `--`: `npm run render -- --reel inbox`.
 No engine edit is needed: the engine discovers every folder in `reels/` that has a
 `reel.json`.
 
+## Series and layouts
+
+A reel may belong to a series: `"series": "<id>"` loads `series/<id>.json` (in the
+project folder, next to `brand/` and `reels/`) as defaults that the reel overrides,
+field by field at the top level. A series sets `seriesTitle`, `episodeLabel`, `logo`
+(default: the brand's), `layout`, voice and mix, and `cta`, the default texts of the
+closing slide (a scene's own `cta` overrides them).
+
+`layout` is `promo` (default: captions on top, phone-first) or `explainer` (a header
+with the series title, the episode and the chapter progress on top, the stage in the
+middle, captions under it). An explainer reel also has `episode {number, title,
+subtitle}`, `chapters [names]`, and each scene a `chapter` index; a scene hides the
+header with `"header": false`. In this layout `validate` checks the reading time of
+every text on the stage as an error, and `npm run fit` checks that every picture stays
+inside the safe area.
+
+```json
+{
+  "series": "explains",
+  "composition": "ExplainsRag",
+  "output": "rag",
+  "episode": { "number": 1, "title": "RAG", "subtitle": "how a model reads your documents" },
+  "chapters": ["Why", "Index", "Query", "Limits", "Recap"],
+  "scenes": [
+    { "id": "s1", "chapter": 0, "caption": "Acme explains: *RAG*.", "shot": "sting", "header": false, "titleAt": 0, "episodeAt": 2 }
+  ]
+}
+```
+
+Explainer shots (`sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card`)
+document their fields in `engine/src/shots/explain.tsx` and in the skill's
+[`references/series.md`](../skills/duckreel/references/series.md). In them a beat of
+`-1` means "already on screen", so several scenes build one picture.
+
 ## `reel.json` reference
 
 Top level: `composition`, `output`, `voice {name, rate}` and `language` (both optional:
 the brand's are the default), `music` (file under the
 generated `shared/` assets, or `null`), `musicVolume`, `musicDuck`, `sfxVolume`,
 `highlight` (preset name, default `C`), `recolor`, `screens`, `callouts`, `scenes`.
+A reel of a series adds `series`, `layout`, `episode`, `chapters` (see
+[Series and layouts](#series-and-layouts)); `screens` and `callouts` are optional there.
 
 ### Callouts
 
@@ -265,7 +305,8 @@ One scene is one caption line and one voice clip.
 | `caption` | shown and spoken. `*word*` marks the highlight. Keep the final «.» for the voice; it is not shown |
 | `say` | what to speak instead, same number of words; normally `pronunciations` in `brand.json` is enough |
 | `rate` | voice rate for this scene |
-| `shot` | `swarm`, `deck`, `phone`, `versus`, `outro`, `cta` |
+| `shot` | `swarm`, `deck`, `phone`, `versus`, `outro`, `cta`, and the explainer shots `sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card` |
+| `chapter`, `header` | explainer layout: index into `chapters`; `false` hides the series header (sting, CTA) |
 | `transition` | how the scene enters: `cut` (default), `push-up`, `push-left`, `zoom`, `flip`, `wipe` |
 | `hold` | seconds to stay after the last word |
 | `sfx`, `autoSfx` | extra sound cues `[{at, delay, name, volume}]`; `false` silences the shot's own cues |
@@ -274,8 +315,9 @@ Every `at`-like field is a word index (from 0, split by spaces); `delay` is in f
 Every `to` is the centre of an element in fractions of the frame; `w` is its width in
 frame pixels.
 
-`cta` scenes: `cta {headline, feature, kicker, domain, button, logo}`; `domain`, `button`
-and `logo` default to the brand's (`"button": ""` leaves the button out).
+`cta` scenes: `cta {headline, feature, kicker, domain, button, logo}` over the series'
+`cta`; `domain`, `button` and `logo` default to the brand's (`"button": ""` leaves the
+button out). `cy` moves the card vertically (0…1).
 
 `phone` scenes: `screen`, `camera {zoom, rx, ry, rz, focus, at, then}`, `enter`,
 `defocus`, `callouts [{id, at, delay, to, w, tilt, stay, from, marks, tapAt, vanish,

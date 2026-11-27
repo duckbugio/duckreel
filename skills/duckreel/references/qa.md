@@ -8,12 +8,14 @@ npm run check        # types
 npm run validate     # JSON, references, stale voice, safe zones, values from the screen
 npm run cutouts      # videos/out/cutouts/<name>/_all.png: every callout on a checkerboard
 npm run render       # videos/reels/<name>/<output>.mp4, mastered to -16 LUFS
-npm run deadframes   # stretches of 0.6 s or more with only idle drift; exit 1 if any
+npm run deadframes   # stretches with only idle drift (0.6 s in promo reels, 1.6 s in explainers); exit 1 if any
 npm run readcheck    # every text the engine draws stays long enough to read; exit 1 if not
 npm run blankframes  # runs of frames with nothing but background (an empty transition); exit 1 if any
 npm run soundsheet   # the sound plan per scene: cues, families, ducking, hushes, J/L-cuts
 npm run asrcheck -- --mix   # Whisper hears every clip and the finished reel; numbers must match in Russian, other languages are similarity only (needs requirements-asr.txt)
-npm run sheets       # videos/out/qa/<name>/<scene>.jpg, 6 fps, 8 frames per row
+npm run sheets       # videos/out/qa/<name>/<scene>.jpg, 6 fps, 8 frames per row; then runs the fit check
+npm run fit          # explainer pictures: nothing outside the 64 px safe area, no clipped text; exit 1 if any
+npm run pron -- "..."  # test clips of a doubtful word into videos/out/pron/ for a person to hear
 npm run cover        # videos/reels/<name>/<output>-cover.png: frame 0 as a picture, with its checks
 npm run phonecheck   # the phone body is on every frame and never switches on or off; exit 1 on a jump
 ```
@@ -58,10 +60,15 @@ npm run phonecheck   # the phone body is on every frame and never switches on or
       with the voice and only warn above 20 characters per second. Fix a SHORT line with
       `hold` on the scene, an earlier `at`, or fewer words, not by speeding the voice.
       It does not see text inside screenshots and cutouts: check those on the sheets.
+      Explainers: `validate` checks every text on the stage against max(1.2 s, 0.35 s per
+      word + 0.6 s) after it is fully there, as an error (`references/series.md`).
 - [ ] **Overlaps.** Cards do not cover each other's text or the part of the phone
       they talk about; rings sit on the right element.
 - [ ] **Edges.** Nothing important within 60 px of the sides, in the top 130 px or in
       the bottom 320 px.
+- [ ] **Fit** (explainers). `npm run fit` reports 0 problems, and its stills in
+      `videos/out/fit/<name>/` show every label whole: no ellipsis, no badge running off
+      its row, 64 px side margins.
 - [ ] **Legibility.** At thumbnail size (270 px wide) the hero text of each scene and
       the CTA domain still read.
 - [ ] **Cuts.** The first frame of a scene continues the last frame of the previous

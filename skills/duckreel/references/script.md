@@ -90,6 +90,11 @@ the app ships the new wording.
   hatch for a whole phrase and needs the same number of space-separated words.
 - **No rhetorical questions.** The synthesized voice flattens question intonation, and
   a question followed by its answer is a staged reveal. State it.
+- **Stress the voice gets wrong is fixed by rephrasing, not by marks.** The Russian voice
+  read «числа» (plural) as «числА» and ignores a combining stress mark. Rewrite so the
+  form does not occur («набор чисел», «эмбеддинги»), then check every other use of the
+  word in the script. `npm run pron -- "variant 1" "variant 2"` writes test clips to
+  `videos/out/pron/` for the user to listen to before anything depends on a guess.
 - Avoid slang the voice stresses wrongly. In Russian «Тапнул» comes out wrong at any
   rate or stress mark: use «Нажал». Ask the user to listen-check any new slang verb.
 - CTA texts live in `reel.json`; the domain and the button default to the brand's.

@@ -13,6 +13,9 @@ header comment of each shot file.
 | `outro` | logo card lands, the title types, recap cards fly in from the corners, a seal stamps on a word | recap card; not the ending of a feature reel (that is `cta`) | `outro{title, subtitle, logo}`, `recap[]`, `recapAt`, `recapStagger`, `subtitleAt`, `sealAt` |
 | `cta` | logo, the feature name with a marker stroke, one line about it, the domain typed into a plate, a brand button that gets tapped; rings keep spreading | last slide, the only sign-off | `cta{headline, feature, kicker, domain, button, logo}` (the last three default to the brand's), `headlineAt`, `featureAt`, `kickerAt`, `domainAt`, `buttonAt` |
 
+Explainer shots (`sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card`) and the
+`explainer` layout belong to the series format: see `references/series.md`.
+
 ## Recipes inside `phone`
 
 | Recipe | JSON | Notes |

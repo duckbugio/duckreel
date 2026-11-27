@@ -1,6 +1,6 @@
 ---
 name: duckreel
-description: Make short vertical promo reels (Reels, Shorts, TikTok) about a feature of your mobile app in a motion-design style, phone with real app screenshots, UI elements flying out as cards, karaoke captions, synthesized voice, sound effects and music, using the Remotion engine in the `videos/` directory next to this skill. The brand (colours, font, logo, domain, voice, language) is one project config; DuckBug is the worked example. Use when asked to make, redo or fix a promo video or reel for a feature ("make a promo reel for the feature", "сделай ролик / промо / рилс про фичу"), make an existing reel more dynamic, change its script, screenshots or voice, add a new reel to the catalog, set the engine up for a new app, or check the quality of a render. Not for store screenshots, screen recordings or long-form video.
+description: Make short vertical promo reels (Reels, Shorts, TikTok) about a feature of your mobile app in a motion-design style, phone with real app screenshots, UI elements flying out as cards, karaoke captions, synthesized voice, sound effects and music, using the Remotion engine in the `videos/` directory next to this skill. The brand (colours, font, logo, domain, voice, language) is one project config; DuckBug is the worked example. Use when asked to make, redo or fix a promo video or reel for a feature ("make a promo reel for the feature", "сделай ролик / промо / рилс про фичу"), make an existing reel more dynamic, change its script, screenshots or voice, add a new reel to the catalog, set the engine up for a new app, or check the quality of a render. Also makes episodes of an explainer series (90 to 150 s, one technical concept taught with diagrams and step-by-step flows, ending with a real product feature): "make an explainer about X", "объясни X в ролике", a new episode of a series. Not for store screenshots, screen recordings or long-form video.
 ---
 
 # Promo video
@@ -13,10 +13,12 @@ with voice and sound.
 videos/
   engine/                 Remotion project: shots, components, presets, scripts
   brand/                  the project: brand.json, logo, README.md (glossary, brand rules)
+  series/<id>.json        defaults shared by the episodes of an explainer series
   reels/<name>/           reel.json, screens/, voice/, voice.json, values.json, <name>.mp4
   out/                    scratch (QA sheets, cutout previews); never committed
 ```
 
+For an episode of an explainer series, read `references/series.md` on top of this file.
 Run every command from `videos/engine`. Every command takes `--reel <name>`.
 `videos/README.md` has the setup and the full `reel.json` and `brand.json` reference.
 If this skill was installed without the repository, clone the skills repository first:
@@ -34,7 +36,7 @@ The engine and these rules know nothing about a product. Everything about yours 
   before writing a line. If it is missing, ask the user and write it.
 
 First reel for a new app: follow "Set up for your app" in `videos/README.md` before the
-pipeline below. If `DUCKREEL_PROJECT` is set, `brand/` and `reels/` live in that folder instead of
+pipeline below. If `DUCKREEL_PROJECT` is set, `brand/`, `series/` and `reels/` live in that folder instead of
 `videos/`. The repository ships DuckBug as the worked example in `examples/duckbug/`:
 its brand notes and one reel script (`reels/pull-requests`, a "one journey" told from
 the end). Read its `reel.json` before writing your own; do not copy its
@@ -159,6 +161,7 @@ DuckBug's.
 | "more dynamic" | `npm run deadframes`, add beats where it points (callout, mark, `camera.then`); do not just speed up |
 | new app | "Set up for your app" in `videos/README.md`: `brand.json`, the logo, the brand notes, then a new reel |
 | new reel | three structures first (`references/script.md`), then `mkdir reels/<name>`, start from a `reel.json` but rebuild the scenes for the chosen structure, capture, voice, validate, render; `reels/<name>/README.md` with the script, the structures, the signature scene and the six-axis comparison |
+| explainer episode | `references/series.md`: the series config, then a new folder in `reels/` with `"series": "<id>"`; `npm run fit` and the reading-time errors of `validate` clean before the final render |
 | new effect | new shot with its JSON documented in the file header and a default `sfx()`, plus a row in `references/shots.md` |
 
 ## Report back
@@ -174,5 +177,6 @@ pronunciation, music and sound balance, and ask the user to listen.
 - `references/motion.md`: timing, presets, camera, transitions, colour, shadows, sound
 - `references/shots.md`: shot catalog and recipes, mapped to JSON
 - `references/qa.md`: checklist and commands
+- `references/series.md`: explainer series: episode format, series config, `explainer` layout, explainer shots
 - `references/sources.md`: where the rules come from
 - `videos/brand/README.md`: the project's glossary and brand rules (`examples/duckbug/brand/README.md` is a filled-in one)
