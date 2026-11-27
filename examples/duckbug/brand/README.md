@@ -1,6 +1,6 @@
 # Example brand: DuckBug
 
-What the engine and the `promo-video` skill know about DuckBug, a real product, as a
+What the engine and the `duckreel` skill know about DuckBug, a real product, as a
 filled-in example of `videos/brand/`. For your own app, write the same two files in
 `videos/brand/` (see "Set up for your app" in [`videos/README.md`](../../../videos/README.md)).
 

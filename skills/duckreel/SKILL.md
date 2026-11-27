@@ -1,5 +1,5 @@
 ---
-name: promo-video
+name: duckreel
 description: Make short vertical promo reels (Reels, Shorts, TikTok) about a feature of your mobile app in a motion-design style, phone with real app screenshots, UI elements flying out as cards, karaoke captions, synthesized voice, sound effects and music, using the Remotion engine in the `videos/` directory next to this skill. The brand (colours, font, logo, domain, voice, language) is one project config; DuckBug is the worked example. Use when asked to make, redo or fix a promo video or reel for a feature ("make a promo reel for the feature", "сделай ролик / промо / рилс про фичу"), make an existing reel more dynamic, change its script, screenshots or voice, add a new reel to the catalog, set the engine up for a new app, or check the quality of a render. Not for store screenshots, screen recordings or long-form video.
 ---
 

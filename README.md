@@ -56,7 +56,7 @@ the engine at them with `DUCKREEL_PROJECT=<folder>`; see
 the engine:
 
 ```bash
-cp -R skills/promo-video ~/.claude/skills/      # or ~/.agents/skills/ for Codex
+cp -R skills/duckreel ~/.claude/skills/      # or ~/.agents/skills/ for Codex
 ```
 
 ## Requirements
@@ -71,7 +71,7 @@ language is a `brand.json` value, and the docs say what is reduced.
 ## Layout
 
 ```text
-skills/promo-video/   the skill: SKILL.md and references (script, motion, shots, QA)
+skills/duckreel/   the skill: SKILL.md and references (script, motion, shots, QA)
 videos/engine/        the Remotion engine and its scripts
 videos/brand/         your brand: brand.json, logo, brand notes
 videos/reels/         your reels, one folder each

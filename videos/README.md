@@ -2,7 +2,7 @@
 
 Short vertical promo reels about an app's features, rendered with
 [Remotion](https://www.remotion.dev/). The rules for making them are the
-[`promo-video`](../skills/promo-video/SKILL.md) skill; this folder is the tool plus an empty project:
+[`duckreel`](../skills/duckreel/SKILL.md) skill; this folder is the tool plus an empty project:
 your brand and your reels. A worked example (DuckBug's brand notes and a reel
 script) is in [`../examples/duckbug`](../examples/duckbug/README.md). To start, see
 [Set up for your app](#set-up-for-your-app).
@@ -48,9 +48,9 @@ npm run check                                    # types pass (validate needs a 
    the skill. Your brand and reels live in `videos/brand/` and `videos/reels/`, or in
    a folder of your own repository ([`DUCKREEL_PROJECT`](#keep-your-reels-in-your-own-repository)).
 2. **Install the skill** where your agent finds it:
-   - working inside this repository: nothing to do, `.claude/skills/promo-video` and
-     `.agents/skills/promo-video` are symlinks to `skills/promo-video`;
-   - for every project of yours: `cp -R skills/promo-video ~/.claude/skills/` (or your
+   - working inside this repository: nothing to do, `.claude/skills/duckreel` and
+     `.agents/skills/duckreel` are symlinks to `skills/duckreel`;
+   - for every project of yours: `cp -R skills/duckreel ~/.claude/skills/` (or your
      agent's user skill folder). The skill is only the rules; run the engine from
      `<clone>/videos/engine`.
 3. **Write the brand.** Create `brand/brand.json` ([reference](#brandjson-reference)):
@@ -317,4 +317,4 @@ Read these before you publish a reel or use the tool at work; none of it is lega
   built, do not reuse them. DuckBug's screenshots, voice clips and renders are not in
   this repository.
 - Ideas adapted from other skills and guides are credited in the skill's
-  [`references/sources.md`](../skills/promo-video/references/sources.md).
+  [`references/sources.md`](../skills/duckreel/references/sources.md).
