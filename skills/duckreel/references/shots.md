@@ -71,3 +71,12 @@ Text on the accent colour turns dark by itself when the accent is light. Make fr
 
 A number is counted, not typed: `count` on `big` runs from `from` to `to` with ticks and lands with a thud;
 the caption says the number in words. `glow` is a mood light behind the picture, its colour comes from the reel.
+
+### Feed safe area
+
+A feed draws its own controls over the video, and a tall phone scales the video to its height and
+cuts about 55 px off each side. In frame px (1080x1920): the top 250 px (header), everything under
+1700 px (account, description, progress bar) and x > 920 between 1280 and 1860 px (buttons) are
+covered. `poster` keeps a 110 px side margin; keep texts and signs between 250 and 1300 px and set
+`"captionTop": 1130` in the reel or its series. A picture may run to the bottom edge, its readable
+part may not. Before delivery look at stills with those zones painted over.

@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { rgba } from "../brand";
-import { beat, SAFE, SAFE_W } from "../components/Explain";
+import { beat } from "../components/Explain";
 import { fontFamily, useReel } from "../lib/context";
 import { EASE, float, lerp, pop, ramp, SPRING } from "../lib/motion";
 import { H, logoOf, STYLE, W } from "../timeline";
@@ -28,6 +28,15 @@ import { Cue, field, Shot, ShotProps } from "./types";
  *   "logo":    {at, y}                            brand logo
  *   "handle":  {text, at, y}                      account handle
  */
+/**
+ * Safe area of a feed (Reels, Shorts, TikTok), in frame px. A tall phone scales the video to its
+ * height and cuts about 55 px off each side; the app draws its header over the top 250 px, the
+ * account, the description and the progress bar under 1700 px, and a column of buttons at x > 920
+ * between 1280 and 1860 px. Nothing readable goes there: SAFE is the side margin of this shot, and
+ * a reel keeps its texts between 250 and 1300 px with `captionTop` near 1130.
+ */
+const SAFE = 110;
+const SAFE_W = W - SAFE * 2;
 type Count = { from?: number; to: number; decimals?: number; prefix?: string; suffix?: string; at?: number; frames?: number };
 type Big = { count?: Count; text: string; at?: number; y?: number; max?: number; fromY?: number; fromMax?: number; tone?: "ink" | "accent" };
 type Opt = { tag?: string; text: string; at?: number; wrongAt?: number; rightAt?: number };
