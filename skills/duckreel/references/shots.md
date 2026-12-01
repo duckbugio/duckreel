@@ -11,6 +11,7 @@ header comment of each shot file.
 | `phone` | 3D phone, camera and everything in the recipes below | any screen | see recipes |
 | `versus` | a drawn laptop pops in, gets struck through, falls | "you do not need X" | `strikeAt` |
 | `outro` | logo card lands, the title types, recap cards fly in from the corners, a seal stamps on a word | recap card; not the ending of a feature reel (that is `cta`) | `outro{title, subtitle, logo}`, `recap[]`, `recapAt`, `recapStagger`, `subtitleAt`, `sealAt` |
+| `poster` | big kinetic typography: a huge word lands letter by letter, answer rows where the wrong ones get struck and the right one fills, two stacked words with a rule between them, a timer bar for the pause to think, rows of dim words sliding behind an end card, pictures of the project rising along an edge | word-first reels without an app: a quiz, a word of the day, "this or that" | `big{text, at, y, max, fromY, fromMax, tone}`, `sub`, `kicker`, `options{top, rows[{tag, text, at, wrongAt, rightAt}]}`, `versus{top, rows[{label, word, at, wordAt, ruleAt, tone}]}`, `timer{at, delay, frames}`, `wordwall{words, accent}`, `art[{layers[{src, at, from}], w, h, top/bottom, at, outAt, enter}]`, `snow`, `photo{src, dim, credit}`, `logo`, `handle`, `rings` |
 | `cta` | logo, the feature name with a marker stroke, one line about it, the domain typed into a plate, a brand button that gets tapped; rings keep spreading | last slide, the only sign-off | `cta{headline, feature, kicker, domain, button, logo}` (the last three default to the brand's), `headlineAt`, `featureAt`, `kickerAt`, `domainAt`, `buttonAt` |
 
 Explainer shots (`sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card`) and the
@@ -56,3 +57,14 @@ and in `Fx`: `TouchDot`, `Confetti`, `Toast`, `Meter`, `Typing`.
 
 A scrolling list inside the phone, a before and after split, bars growing from real
 numbers, a notification stack, a zoom-out "map" of every shot of the reel.
+
+## Poster reels
+
+`poster` draws nothing about a product: every word is in `reel.json` and every picture is a file of
+the project under `brand/` (for example `brand/art/skyline.svg`), named in `art[].layers[].src`.
+Layers of one `art` item share a size and move as one frame; a layer with its own `at` drops in
+from `from` px (a sheet into a sleeve). Build a multi-part drawing as one flat shape (merge the
+parts in an SVG mask, then apply opacity once), or overlapping translucent parts show through.
+Text on the accent colour turns dark by itself when the accent is light. Make frame 0 complete
+(`at: -1` on the word, the plate and the logo): it is the cover, exported with
+`npx remotion still src/index.ts <composition> <file>.png --frame=0`.

@@ -13,7 +13,7 @@ const name = takeReel(process.argv.slice(2));
 const dir = reelDir(name);
 prepare(); // registry of reels, shared assets and voice clips into engine/public
 const W = 1080, H = 1920, CAPTION_BOTTOM = 330, UI_ZONE = 320;
-const SHOTS = ["swarm", "deck", "phone", "versus", "outro", "cta", "sting", "tiles", "steps", "flow", "split", "rank", "chat", "card"]; // keep in sync with src/shots/index.ts
+const SHOTS = ["swarm", "deck", "phone", "versus", "outro", "cta", "sting", "tiles", "steps", "flow", "split", "rank", "chat", "card", "poster"]; // keep in sync with src/shots/index.ts
 const TRANSITIONS = ["cut", "push-up", "push-left", "zoom", "flip", "wipe", "expand"];
 const isWordKey = (k) => /^(at|when|until)$|At$/.test(k); // every beat field is a word index
 const ID_KEYS = ["id", "focus", "from"]; // fields that name a callout
