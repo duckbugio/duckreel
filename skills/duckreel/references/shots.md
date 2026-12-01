@@ -83,9 +83,13 @@ part may not. Before delivery look at stills with those zones painted over.
 
 ### Background per rubric
 
-`"background": {"pattern": "dots" | "grid" | "lines" | "cross" | "none"}` in the reel or its series
-picks the paper behind every scene (`engine/src/components/Background.tsx`): dots by default, graph
-paper, a ruled sheet with a margin, small plus signs. Give each rubric of a channel its own.
+`"background": {"pattern": ...}` in the reel or its series picks the paper behind every scene
+(`engine/src/components/Background.tsx`): `dots` (default), `grid`, `lines`, `cross`, `contour`
+(map lines), `halftone`, `rays`, `glyph` (a huge outlined sign, `text`), `words` (faint slanted rows
+of a name sliding sideways: `text` is `"name|rubric"`, `strength` 1 by default, 0.5 for a whisper),
+`none`. `tint` recolours the two soft blobs. `words` with the channel's name and the rubric makes a
+watermark and tells rubrics apart; it renders slower than the others. Preview one without editing
+files: `--props='{"background":{"pattern":"contour"}}'`.
 
 ### Quiz rule
 
