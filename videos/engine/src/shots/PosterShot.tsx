@@ -13,6 +13,8 @@ import { Cue, field, Shot, ShotProps } from "./types";
  * JSON:
  *   "kicker":  {text, at, y}                      small spaced label in a pill
  *   "big":     {text ("A\nB" = two lines), at, y (0..1), max, fromY, fromMax, tone: "ink"|"accent"}
+ *              "count": {from, to, decimals, prefix, suffix, at, frames} on `big` counts a number up to its value instead of `text`
+ *   "glow":    {color, at, y}                     a soft colour light behind the picture (cold blue, warm orange): a mood, from the reel
  *   "sub":     {text, at}                         one line under the big word
  *   "options": {top, rows: [{tag, text, at, wrongAt, rightAt}]}   answer rows; wrong ones get struck, the right one fills
  *   "versus":  {top, rows: [{label, word, at, wordAt, tone}]}     stacked label + huge word, a rule between them
@@ -26,13 +28,16 @@ import { Cue, field, Shot, ShotProps } from "./types";
  *   "logo":    {at, y}                            brand logo
  *   "handle":  {text, at, y}                      account handle
  */
-type Big = { text: string; at?: number; y?: number; max?: number; fromY?: number; fromMax?: number; tone?: "ink" | "accent" };
+type Count = { from?: number; to: number; decimals?: number; prefix?: string; suffix?: string; at?: number; frames?: number };
+type Big = { count?: Count; text: string; at?: number; y?: number; max?: number; fromY?: number; fromMax?: number; tone?: "ink" | "accent" };
 type Opt = { tag?: string; text: string; at?: number; wrongAt?: number; rightAt?: number };
 type Vs = { label: string; word: string; ruleAt?: number; at?: number; wordAt?: number; tone?: "ink" | "accent" };
 /** Text colour on top of the accent: dark on a light accent (yellow), white on a dark one (red). */
 const lum = (hex: string) => [1, 3, 5].reduce((s, i, k) => s + (parseInt(hex.slice(i, i + 2), 16) / 255) * [0.299, 0.587, 0.114][k], 0);
 const ON_ACCENT = lum(STYLE.accent) > 0.6 ? STYLE.bg : "#ffffff";
 const K = 0.8; // em per character of Montserrat 800 capitals (Cyrillic is wide)
+/** A counted number as text: "−67,8°". The minus is a real minus sign, the decimal mark a comma. */
+const fmtCount = (c: Count, v: number) => (c.prefix ?? (v < 0 ? "−" : "")) + Math.abs(v).toFixed(c.decimals ?? 0).replace(".", ",") + (c.suffix ?? "");
 const sizeFor = (text: string, max: number) => Math.min(max, ...text.split("\n").map((l) => SAFE_W / (Math.max(1, l.length) * K)));
 
 type ArtLayer = { src: string; at?: number; from?: number };
@@ -76,15 +81,21 @@ const PosterView: React.FC<ShotProps> = ({ scene }) => {
   const timer = field<{ at?: number; delay?: number; frames?: number; y?: number } | null>(scene, "timer", null);
 
   // big word: may travel from its place in the previous scene
+  const cnt = big?.count;
+  const cntAt = cnt ? beat(scene, cnt.at ?? 0) : 0;
+  const bigFinal = big ? (cnt ? fmtCount(cnt, cnt.to) : big.text) : "";
+  const bigText = big ? (cnt ? fmtCount(cnt, lerp(cnt.from ?? 0, cnt.to, ramp(frame, cntAt, cntAt + (cnt.frames ?? 26), EASE.out))) : big.text) : "";
+  const glow = field<{ color: string; at?: number; y?: number } | null>(scene, "glow", null);
   const move = ramp(frame, 0, 14, EASE.inOut);
   const bigY = big ? lerp(big.fromY ?? big.y ?? 0.3, big.y ?? 0.3, move) * H : 0;
-  const bigSize = big ? lerp(sizeFor(big.text, big.fromMax ?? big.max ?? 300), sizeFor(big.text, big.max ?? 300), move) : 0;
+  const bigSize = big ? lerp(sizeFor(bigFinal, big.fromMax ?? big.max ?? 300), sizeFor(bigFinal, big.max ?? 300), move) : 0;
   const bigAt = big ? beat(scene, big.at ?? -1) : Infinity;
-  const bigLines = big ? big.text.split("\n") : [];
+  const bigLines = big ? bigText.split("\n") : [];
   let letter = 0;
 
   return (
     <AbsoluteFill style={{ fontFamily }}>
+      {glow && <AbsoluteFill style={{ background: `radial-gradient(circle at 50% ${glow.y ?? 36}%, ${rgba(glow.color, 0.46)}, transparent 64%)`, opacity: (glow.at === undefined || glow.at < 0 ? 1 : ramp(frame, beat(scene, glow.at), beat(scene, glow.at) + 12)) * (0.86 + Math.sin(abs / 14) * 0.14) }} />}
       {photo && (() => {
         const at = beat(scene, photo.at ?? -1);
         const o = photo.at === undefined || photo.at < 0 ? 1 : ramp(frame, at, at + 14);
@@ -122,7 +133,7 @@ const PosterView: React.FC<ShotProps> = ({ scene }) => {
       })()}
 
       {big && (
-        <div style={{ position: "absolute", left: SAFE, width: SAFE_W, top: bigY, transform: `translateY(-50%) scale(${breathe}) rotate(${sway}deg)`, textAlign: "center", fontSize: bigSize, fontWeight: 800, lineHeight: 0.98, letterSpacing: "-0.02em", color: big.tone === "accent" ? STYLE.accent : STYLE.ink, textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", left: SAFE, width: SAFE_W, top: bigY, transform: `translateY(-50%) scale(${breathe}) rotate(${sway}deg)`, textAlign: "center", fontSize: bigSize, fontWeight: 800, lineHeight: 0.98, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums", color: big.tone === "accent" ? STYLE.accent : STYLE.ink, textTransform: "uppercase" }}>
           {bigLines.map((line, li) => (
             <div key={li} style={{ whiteSpace: "nowrap" }}>
               {[...line].map((ch, ci) => {
@@ -254,6 +265,7 @@ export const PosterShot: Shot = {
     return [
       ...(big ? cue(beat(s, big.at ?? -1), "thud", 0.9) : []),
       ...(sub ? cue(beat(s, sub.at ?? -1), "pop") : []),
+      ...(big?.count ? [...Array.from({ length: Math.floor((big.count.frames ?? 26) / 3) }, (_, i) => cue(beat(s, big.count!.at ?? 0) + i * 3, "tick", 0.8)).flat(), ...cue(beat(s, big.count.at ?? 0) + (big.count.frames ?? 26), "thud", 1)] : []),
       ...(options?.rows ?? []).flatMap((o, i) => [...cue(beat(s, o.at ?? -1), "pop", 0.8), ...cue(beat(s, o.wrongAt, i * 4), "tick"), ...cue(beat(s, o.rightAt), "success", 0.9)]),
       ...(versus?.rows ?? []).flatMap((r) => [...cue(beat(s, r.at ?? -1), "tick"), ...cue(beat(s, r.wordAt ?? r.at ?? -1), "thud", 0.8)]),
       ...field<Art[]>(s, "art", []).flatMap((x) => [...cue(beat(s, x.at ?? -1), x.sfx ?? "swish", 0.8), ...x.layers.flatMap((l) => cue(beat(s, l.at), "whoosh", 0.8))]),

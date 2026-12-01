@@ -11,7 +11,7 @@ header comment of each shot file.
 | `phone` | 3D phone, camera and everything in the recipes below | any screen | see recipes |
 | `versus` | a drawn laptop pops in, gets struck through, falls | "you do not need X" | `strikeAt` |
 | `outro` | logo card lands, the title types, recap cards fly in from the corners, a seal stamps on a word | recap card; not the ending of a feature reel (that is `cta`) | `outro{title, subtitle, logo}`, `recap[]`, `recapAt`, `recapStagger`, `subtitleAt`, `sealAt` |
-| `poster` | big kinetic typography: a huge word lands letter by letter, answer rows where the wrong ones get struck and the right one fills, two stacked words with a rule between them, a timer bar for the pause to think, rows of dim words sliding behind an end card, pictures of the project rising along an edge | word-first reels without an app: a quiz, a word of the day, "this or that" | `big{text, at, y, max, fromY, fromMax, tone}`, `sub`, `kicker`, `options{top, rows[{tag, text, at, wrongAt, rightAt}]}`, `versus{top, rows[{label, word, at, wordAt, ruleAt, tone}]}`, `timer{at, delay, frames}`, `wordwall{words, accent}`, `art[{layers[{src, at, from}], w, h, top/bottom, at, outAt, enter}]`, `snow`, `photo{src, dim, credit}`, `logo`, `handle`, `rings` |
+| `poster` | big kinetic typography: a huge word lands letter by letter, answer rows where the wrong ones get struck and the right one fills, two stacked words with a rule between them, a timer bar for the pause to think, rows of dim words sliding behind an end card, pictures of the project rising along an edge | word-first reels without an app: a quiz, a word of the day, "this or that" | `big{text, at, y, max, fromY, fromMax, tone, count{from, to, decimals, prefix, suffix, at, frames}}`, `sub`, `kicker`, `options{top, rows[{tag, text, at, wrongAt, rightAt}]}`, `versus{top, rows[{label, word, at, wordAt, ruleAt, tone}]}`, `timer{at, delay, frames}`, `wordwall{words, accent}`, `art[{layers[{src, at, from}], w, h, top/bottom, at, outAt, enter}]`, `snow`, `glow{color, at, y}`, `photo{src, dim, credit}`, `logo`, `handle`, `rings` |
 | `cta` | logo, the feature name with a marker stroke, one line about it, the domain typed into a plate, a brand button that gets tapped; rings keep spreading | last slide, the only sign-off | `cta{headline, feature, kicker, domain, button, logo}` (the last three default to the brand's), `headlineAt`, `featureAt`, `kickerAt`, `domainAt`, `buttonAt` |
 
 Explainer shots (`sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card`) and the
@@ -68,3 +68,6 @@ parts in an SVG mask, then apply opacity once), or overlapping translucent parts
 Text on the accent colour turns dark by itself when the accent is light. Make frame 0 complete
 (`at: -1` on the word, the plate and the logo): it is the cover, exported with
 `npx remotion still src/index.ts <composition> <file>.png --frame=0`.
+
+A number is counted, not typed: `count` on `big` runs from `from` to `to` with ticks and lands with a thud;
+the caption says the number in words. `glow` is a mood light behind the picture, its colour comes from the reel.
