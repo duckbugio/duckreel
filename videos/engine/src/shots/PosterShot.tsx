@@ -25,6 +25,7 @@ import { Cue, field, Shot, ShotProps } from "./types";
  *   "timer":   {at, delay, frames, y}              a bar that runs out with ticks: the pause to think
  *   "wordwall": {words[], accent, at, top, rows}   rows of dim words sliding sideways behind the end card
  *   "rings":   true                               accent rings keep spreading behind the big word (end card)
+ *   "button":  {text, done, at, tapAt, y}          a pill button; on `tapAt` it is pressed and turns into its `done` state
  *   "logo":    {at, y}                            brand logo
  *   "handle":  {text, at, y}                      account handle
  */
@@ -59,7 +60,7 @@ const ArtView: React.FC<{ art: Art; frame: number; abs: number; scene: ShotProps
   const rise = art.enter !== "pop";
   const transform = rise
     ? `translate(${Math.sin(abs / 45) * 10 * sway}px, ${(1 - p) * (art.h + 40)}px) scale(${1.03 + Math.sin(abs / 33) * 0.012 * sway}) rotate(${art.tilt ?? 0}deg)`
-    : `translateY(${(1 - p) * 120 + fl.y * sway}px) rotate(${(art.tilt ?? 0) + fl.r * 2 * sway + (1 - p) * 10}deg) scale(${0.7 + 0.3 * p})`;
+    : `translate(${fl.x * 2 * sway}px, ${(1 - p) * 120 + fl.y * 1.6 * sway}px) rotate(${(art.tilt ?? 0) + fl.r * 2 * sway + (1 - p) * 10}deg) scale(${(0.7 + 0.3 * p) * (1 + Math.sin(abs / 24) * 0.022 * sway)})`;
   return (
     <div style={{ position: "absolute", left: (art.x ?? 0.5) * W - art.w / 2, width: art.w, height: art.h, ...(art.bottom !== undefined ? { bottom: art.bottom } : { top: art.top ?? 300 }), opacity: rise ? 1 : Math.min(1, p * 2), transformOrigin: "50% 100%", transform }}>
       {art.layers.map((l, i) => {
@@ -252,6 +253,26 @@ const PosterView: React.FC<ShotProps> = ({ scene }) => {
 
       {art.filter((x) => x.front).map((x, i) => <ArtView key={`f${i}`} art={x} frame={frame} abs={abs} scene={scene} />)}
 
+      {(() => {
+        const btn = field<{ text: string; done?: string; at?: number; tapAt?: number; y?: number } | null>(scene, "button", null);
+        if (!btn) return null;
+        const p = pop(frame, beat(scene, btn.at ?? -1), SPRING.pop);
+        const tapAt = beat(scene, btn.tapAt);
+        const press = Math.max(0, 1 - Math.abs(frame - tapAt - 2) / 4); // a short dip under the finger
+        const done = frame >= tapAt + 4 && Boolean(btn.done);
+        const turned = pop(frame, tapAt + 4, SPRING.pop);
+        const ring = ramp(frame, tapAt, tapAt + 16);
+        const fl = float(abs, 11, 5);
+        return (
+          <div style={{ position: "absolute", left: 0, right: 0, top: (btn.y ?? 600) + fl.y, display: "flex", justifyContent: "center", opacity: Math.min(1, p * 2), transform: `scale(${(0.6 + 0.4 * p) * (1 - press * 0.07) * (1 + (done ? (1 - turned) * 0.08 : 0))})` }}>
+            <div style={{ position: "relative", padding: "34px 76px", borderRadius: 999, fontSize: 66, fontWeight: 800, whiteSpace: "nowrap", background: done ? "transparent" : STYLE.accent, color: done ? STYLE.ink : ON_ACCENT, boxShadow: `inset 0 0 0 5px ${STYLE.accent}` }}>
+              {done ? btn.done : btn.text}
+              {Number.isFinite(tapAt) && frame >= tapAt && ring < 1 && <div style={{ position: "absolute", left: "50%", top: "50%", width: 120 + ring * 520, height: 120 + ring * 520, marginLeft: -(60 + ring * 260), marginTop: -(60 + ring * 260), borderRadius: "50%", border: `6px solid ${rgba(STYLE.ink, (1 - ring) * 0.7)}` }} />}
+            </div>
+          </div>
+        );
+      })()}
+
       {handle && (() => {
         const p = pop(frame, beat(scene, handle.at ?? -1), SPRING.pop);
         return (
@@ -265,7 +286,6 @@ const PosterView: React.FC<ShotProps> = ({ scene }) => {
 const cue = (frame: number, name: string, volume?: number): Cue[] => (Number.isFinite(frame) && frame >= 0 ? [{ frame, name, volume }] : []);
 export const PosterShot: Shot = {
   component: PosterView,
-  ownFit: true, // placed by hand in frame px, with its own feed checks in validate
   sfx: (s) => {
     const big = field<Big | null>(s, "big", null);
     const sub = field<{ at?: number } | null>(s, "sub", null);
@@ -280,6 +300,10 @@ export const PosterShot: Shot = {
       ...(versus?.rows ?? []).flatMap((r) => [...cue(beat(s, r.at ?? -1), "tick"), ...cue(beat(s, r.wordAt ?? r.at ?? -1), "thud", 0.8)]),
       ...field<Art[]>(s, "art", []).flatMap((x) => [...cue(beat(s, x.at ?? -1), x.sfx ?? "swish", 0.8), ...x.layers.flatMap((l) => cue(beat(s, l.at), "whoosh", 0.8))]),
       ...(handle ? cue(beat(s, handle.at ?? -1), "pop", 0.7) : []),
+      ...(() => {
+        const b = field<{ at?: number; tapAt?: number } | null>(s, "button", null);
+        return b ? [...cue(beat(s, b.at ?? -1), "pop", 0.8), ...cue(beat(s, b.tapAt), "tap", 1), ...cue(beat(s, b.tapAt) + 4, "success", 0.9)] : [];
+      })(),
       ...(big && (big.at ?? -1) >= 0 ? Array.from({ length: 4 }, (_, i) => cue(beat(s, big.at) + 2 + i * 3, "key", 0.7)).flat() : []),
       ...(versus?.rows ?? []).flatMap((r) => (r.ruleAt !== undefined ? cue(beat(s, r.ruleAt), "swish", 0.8) : [])),
       ...(() => {
