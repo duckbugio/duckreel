@@ -11,7 +11,7 @@ header comment of each shot file.
 | `phone` | 3D phone, camera and everything in the recipes below | any screen | see recipes |
 | `versus` | a drawn laptop pops in, gets struck through, falls | "you do not need X" | `strikeAt` |
 | `outro` | logo card lands, the title types, recap cards fly in from the corners, a seal stamps on a word | recap card; not the ending of a feature reel (that is `cta`) | `outro{title, subtitle, logo}`, `recap[]`, `recapAt`, `recapStagger`, `subtitleAt`, `sealAt` |
-| `poster` | big kinetic typography: a huge word lands letter by letter, answer rows where the wrong ones get struck and the right one fills, two stacked words with a rule between them, a timer bar for the pause to think, rows of dim words sliding behind an end card, pictures of the project rising along an edge | word-first reels without an app: a quiz, a word of the day, "this or that" | `big{text, at, y, max, fromY, fromMax, tone, count{from, to, decimals, prefix, suffix, at, frames}}`, `sub`, `kicker`, `options{top, rows[{tag, text, at, wrongAt, rightAt}]}`, `versus{top, rows[{label, word, at, wordAt, ruleAt, tone}]}`, `timer{at, delay, frames}`, `wordwall{words, accent}`, `art[{layers[{src, at, from}], w, h, top/bottom, at, outAt, enter}]`, `snow`, `glow{color, at, y}`, `photo{src, dim, credit}`, `logo`, `handle`, `rings` |
+| `poster` | big kinetic typography: a huge word lands letter by letter, answer rows where the wrong ones get struck and the right one fills, two stacked words with a rule between them, a timer bar for the pause to think, rows of dim words sliding behind an end card, pictures of the project rising along an edge | word-first reels without an app: a quiz, a word of the day, "this or that" | `big{text, at, y, max, fromY, fromMax, tone, count{from, to, decimals, prefix, suffix, at, frames}}`, `sub`, `kicker`, `options{top, rows[{tag, text, at, wrongAt, rightAt}]}`, `versus{top, rows[{label, word, at, wordAt, ruleAt, tone}]}`, `timer{at, delay, frames}`, `wordwall{words, accent}`, `art[{layers[{src, at, from}], w, h, top/bottom, at, outAt, enter}]`, `snow`, `glow{color, at, y}`, `photo{src, dim, credit}`, `button{text, done, at, tapAt, y}`, `logo`, `handle`, `rings` |
 | `cta` | logo, the feature name with a marker stroke, one line about it, the domain typed into a plate, a brand button that gets tapped; rings keep spreading | last slide, the only sign-off | `cta{headline, feature, kicker, domain, button, logo}` (the last three default to the brand's), `headlineAt`, `featureAt`, `kickerAt`, `domainAt`, `buttonAt` |
 
 Explainer shots (`sting`, `tiles`, `flow`, `steps`, `split`, `rank`, `chat`, `card`) and the
@@ -94,3 +94,15 @@ files: `--props='{"background":{"pattern":"contour"}}'`.
 
 While the question is asked the caption highlights none of the options, and the right answer does
 not sit in the same place in every reel.
+
+### Ending of a poster reel
+
+Two beats: the question to the viewer with the comment ask, then a subscribe scene: `logo`,
+`handle` and a `button` that is tapped on the word and turns into its `done` state. The line names
+what comes next and starts with a connective from the previous slide ("And subscribe, a new word
+is coming"). Promise only what the plan holds. The opening line is a real question in words, not
+an imperative ("What is X?", not "Guess what X is").
+
+A front picture (`art` with `enter: "pop"`) breathes and drifts with `sway` 1; with a smaller
+`sway` a diagram that is held for several lines stands still and `deadframes` fails. Read the whole
+`deadframes` report, not its last lines.
