@@ -86,7 +86,7 @@ the report which checks ran in the reduced mode.
    `OUTPUT=<name> npm run render` writes a new cut next to the accepted one; render
    masters to a temp file and moves it in only when loudness and peak pass.
 7. **QA.** `npm run deadframes`, `readcheck`, `blankframes`, `soundsheet`,
-   `asrcheck -- --mix`, `sheets`, then `references/qa.md` line by line. Never report a
+   `asrcheck -- --mix`, `sheets`, `safesheet` (a reel for a feed), then `references/qa.md` line by line. Never report a
    render you have not looked at.
 
 ## Cover
@@ -125,6 +125,31 @@ DuckBug's.
   mp4 and checks all of the above. `--variants` renders every entry of `coverVariants`
   into `videos/out/cover-variants/<name>/` with `_compare.png` (full frame, 1:1 crop,
   thumbnail). Show the variants to the user before choosing.
+
+## Feed safe area
+
+A reel is watched inside an app that draws over it, on a phone that may cut its sides. In frame
+px (1080x1920):
+
+| Zone | What the app puts there | Rule |
+|---|---|---|
+| top 0 to 250 | header, back and plus buttons | empty |
+| under 1700 | account, description, progress bar | background and the bottom of a picture only |
+| x > 920, from 1215 down | like, comment, share | no text |
+| 55 px each side | cut off on a tall phone | side margin of 110 px or more, captions included |
+
+- A reel for a feed sets `captionTop` (1070 in the `explainer` layout) and `captionInset` (130) in
+  its series or itself. The slide's own texts stay between 250 and 1050 px.
+- **A caption is two lines at most.** A third line runs under the buttons. Shorten the line or
+  split the scene; never shrink the type.
+- `validate` fails on a narrow caption margin, a caption band under the buttons, a caption that
+  needs three lines, and a `poster` element placed under the header or into the caption band.
+- `npm run safesheet` paints those zones over the settled frame of every scene. Look at it before
+  you send anything: the slide and the caption band both. A reel that was only checked for
+  motion and reading time has not been checked for this.
+- Two reels shipped with this wrong because only the slide was checked, not the captions. When a
+  person shows a phone screenshot with an overlap, measure the zone from it and correct the
+  numbers here and in `validate`, not only the reel.
 
 ## House rules that are easy to break
 

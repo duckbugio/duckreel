@@ -23,7 +23,8 @@
     "cover": "node scripts/cover.mjs",
     "check": "node scripts/prepare.mjs && tsc -p .",
     "fit": "node scripts/fit.mjs",
-    "pron": ".venv/bin/python scripts/pron.py"
+    "pron": ".venv/bin/python scripts/pron.py",
+    "safesheet": "sh scripts/safesheet.sh"
   },
   "dependencies": {
     "@remotion/cli": "4.0.543",

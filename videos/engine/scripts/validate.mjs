@@ -172,6 +172,50 @@ content.scenes.forEach((s, i) => {
   const n = words(s.caption ?? "").join(" ").length;
   if (n > 52 && !explainer) warn(`scenes[${i}] (${s.id}).caption`, `${n} characters will not fit two lines (about 52). Shorten it or split the scene`);
 });
+/* ---- feed safe area: a reel that sets "captionTop" or "captionInset" is laid out for a feed ----
+   The app draws a header over the top 250 px, the account and the description under 1700 px and
+   a column of buttons at x > 920 from about 1215 px down; a tall phone cuts about 55 px off each
+   side. Captions are two lines at most, end above the buttons and keep a side margin; nothing a
+   `poster` scene places by hand sits under the header. See "Feed safe area" in the skill. */
+const FEED = { top: 250, buttons: 1215, side: 110 };
+if (typeof content.captionTop === "number" || typeof content.captionInset === "number") {
+  const size = explainer ? 54 : 56;
+  const inset = content.captionInset ?? (explainer ? 56 : 64);
+  const top = content.captionTop ?? (explainer ? 1340 : 150);
+  const perLine = Math.floor((W - 2 * inset) / (size * 0.6)); // a bold geometric sans is about 0.6 em a character
+  if (inset < FEED.side) err("captionInset", `${inset}px: captions need a side margin of at least ${FEED.side}px, a tall phone cuts about 55px off each side`);
+  if (top > 600 && top + size * 1.36 * 2 > FEED.buttons + 4) err("captionTop", `${top}px: two caption lines end at ${Math.round(top + size * 1.36 * 2)}px, under the buttons of the feed (from ${FEED.buttons}px). Use ${Math.floor(FEED.buttons - size * 1.36 * 2)} or less`);
+  content.scenes.forEach((s, i) => {
+    const at = `scenes[${i}] (${s.id})`;
+    let lines = 1, len = 0;
+    for (const w of words(s.caption ?? "")) {
+      const n = w.replace(/\*/g, "").length;
+      if (len && len + 1 + n > perLine) (lines++, (len = n));
+      else len += (len ? 1 : 0) + n;
+    }
+    if (lines > 2) err(`${at}.caption`, `needs ${lines} lines at ${perLine} characters a line: the third line runs under the buttons of the feed. Shorten it or split the scene`);
+    if (s.shot !== "poster") return;
+    const px = (k, v) => typeof v === "number" && v > 1 && v < FEED.top && err(`${at}.${k}`, `${v}px is under the header of the feed (top ${FEED.top}px)`);
+    px("kicker.y", s.kicker?.y), px("logo.y", s.logo?.y), px("handle.y", s.handle?.y), px("options.top", s.options?.top), px("versus.top", s.versus?.top), px("timer.y", s.timer?.y);
+    (s.art ?? []).forEach((a, k) => px(`art[${k}].top`, a.top));
+    // the big word: its size follows the longest line, its block (with the plate under it) is centred on `y`
+    if (s.big) {
+      const text = String(s.big.text ?? "");
+      const longest = Math.max(1, ...text.split("\n").map((l) => l.length));
+      const fs = Math.min(s.big.max ?? 300, (W - 2 * FEED.side) / (longest * 0.8));
+      const h = text.split("\n").length * fs * 0.98 + (s.sub ? 130 : 0);
+      const cy = (s.big.y ?? 0.3) * H;
+      if (cy - h / 2 < FEED.top) err(`${at}.big`, `starts at ${Math.round(cy - h / 2)}px, under the header of the feed (top ${FEED.top}px). Lower "y" or "max"`);
+      if (top > 600 && cy + h / 2 > top) err(`${at}.big`, `with its plate ends at ${Math.round(cy + h / 2)}px, inside the caption band (from ${top}px). Raise "y" or lower "max"`);
+      if (s.logo && cy - h / 2 < (s.logo.y ?? 230) + 180) err(`${at}.big`, `starts at ${Math.round(cy - h / 2)}px, on the logo (ends at ${(s.logo.y ?? 230) + 180}px). Lower "y" or "max"`);
+    }
+    const under = (k, bottom) => typeof bottom === "number" && top > 600 && bottom > top && err(`${at}.${k}`, `ends at ${Math.round(bottom)}px, inside the caption band (from ${top}px)`);
+    if (s.options) under("options", (s.options.top ?? 560) + s.options.rows.length * 194 - 30);
+    if (s.timer) under("timer", (s.timer.y ?? 1150) + 22);
+    (s.art ?? []).forEach((a, k) => a.front && under(`art[${k}]`, (a.top ?? 300) + a.h));
+    if (s.wordwall) under("wordwall", (s.wordwall.top ?? 880) + ((s.wordwall.rows ?? 4) - 1) * 108 + 84);
+  });
+}
 // the cover: frame 0, the still preview of a feed
 for (const [where, c] of [["cover", content.cover], ...Object.entries(content.coverVariants ?? {}).map(([k, v]) => [`coverVariants.${k}`, v])]) {
   if (!c) continue;

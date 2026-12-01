@@ -95,8 +95,9 @@ export const LAYOUTS = {
   explainer: { captionTop: 1340, captionSize: 54, header: true, stage: { top: 290, bottom: 1270 } },
 } as const;
 export type LayoutName = keyof typeof LAYOUTS;
-/** The reel (or its series) may move the caption band with `captionTop`: feeds cover the top and the bottom of the frame with their own controls. */
-export const layoutOf = (c: { layout?: string; captionTop?: number }) => ({ ...(LAYOUTS[(c.layout as LayoutName) ?? "promo"] ?? LAYOUTS.promo), ...(typeof c.captionTop === "number" ? { captionTop: c.captionTop } : {}) });
+/** The reel (or its series) may move the caption band with `captionTop`: feeds cover the top and the bottom of the frame with their own controls,
+ *  and narrow it with `captionInset` (side margin in px): a tall phone cuts the sides of the video. */
+export const layoutOf = (c: { layout?: string; captionTop?: number; captionInset?: number }) => ({ ...(LAYOUTS[(c.layout as LayoutName) ?? "promo"] ?? LAYOUTS.promo), ...(typeof c.captionTop === "number" ? { captionTop: c.captionTop } : {}), captionInset: typeof c.captionInset === "number" ? c.captionInset : undefined });
 /** Logo of the series header and sting: the reel's (or its series') `logo`, else the brand's; null = none. */
 export const logoOf = (c: { logo?: string | null }) => (c.logo === undefined ? BRAND.logo : c.logo) || null;
 

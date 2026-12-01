@@ -11,6 +11,7 @@ npm run render       # videos/reels/<name>/<output>.mp4, mastered to -16 LUFS
 npm run deadframes   # stretches with only idle drift (0.6 s in promo reels, 1.6 s in explainers); exit 1 if any
 npm run readcheck    # every text the engine draws stays long enough to read; exit 1 if not
 npm run blankframes  # runs of frames with nothing but background (an empty transition); exit 1 if any
+npm run safesheet    # videos/out/safe/<name>.jpg: every scene with the feed's controls painted over; look at it
 npm run soundsheet   # the sound plan per scene: cues, families, ducking, hushes, J/L-cuts
 npm run asrcheck -- --mix   # Whisper hears every clip and the finished reel; numbers must match in Russian, other languages are similarity only (needs requirements-asr.txt)
 npm run sheets       # videos/out/qa/<name>/<scene>.jpg, 6 fps, 8 frames per row; then runs the fit check
