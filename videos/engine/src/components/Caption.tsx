@@ -48,8 +48,8 @@ export const Caption: React.FC = () => {
       style={{
         position: "absolute",
         top: layoutOf(content).captionTop,
-        left: layoutOf(content).header ? 56 : 64,
-        right: layoutOf(content).header ? 56 : 64,
+        left: layoutOf(content).captionInset ?? (layoutOf(content).header ? 56 : 64),
+        right: layoutOf(content).captionInset ?? (layoutOf(content).header ? 56 : 64),
         height: layoutOf(content).captionSize * 1.36 * 2,
         display: "flex",
         alignItems: "center",
