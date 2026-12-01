@@ -80,3 +80,14 @@ cuts about 55 px off each side. In frame px (1080x1920): the top 250 px (header)
 covered. `poster` keeps a 110 px side margin; keep texts and signs between 250 and 1300 px and set
 `"captionTop": 1130` in the reel or its series. A picture may run to the bottom edge, its readable
 part may not. Before delivery look at stills with those zones painted over.
+
+### Background per rubric
+
+`"background": {"pattern": "dots" | "grid" | "lines" | "cross" | "none"}` in the reel or its series
+picks the paper behind every scene (`engine/src/components/Background.tsx`): dots by default, graph
+paper, a ruled sheet with a margin, small plus signs. Give each rubric of a channel its own.
+
+### Quiz rule
+
+While the question is asked the caption highlights none of the options, and the right answer does
+not sit in the same place in every reel.
