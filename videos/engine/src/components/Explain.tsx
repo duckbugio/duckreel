@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, cancelRender, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
-import { fontFamily } from "../lib/context";
+import { fontFamily, useReel } from "../lib/context";
 import { pop, ramp, SPRING } from "../lib/motion";
 import { shadowBox } from "../lib/shadow";
-import { STYLE, W } from "../timeline";
+import { FEED_SAFE, layoutOf, STYLE, W } from "../timeline";
+import { Glyph, hasGlyph, tileStyleOf } from "./Glyph";
 import { Icon } from "./Icon";
 
 /** Shared pieces of the explainer shots (videos in the `explainer` layout). */
@@ -28,7 +29,23 @@ export const fit = (text: string, width: number, max: number, k = 0.62) => Math.
  * render when a visible element leaves the safe area or a text is clipped by its container
  * (`npm run fit` runs this for every explainer scene). Mark intended clipping with data-clip="ok".
  */
-export const Stage: React.FC<{ children: React.ReactNode; scene?: { frames: number } }> = ({ children, scene }) => {
+/** A numbered point of a list told across scenes (`"point": {"n": 1, "text": "нет документа"}`): a pill on top of the stage. */
+export type Point = { n: number; text: string; keep?: boolean }; // keep: the same point goes on, the pill stays put
+const PointBadge: React.FC<{ point: Point; frame: number; top: number }> = ({ point, frame, top }) => {
+  const p = point.keep ? 1 : pop(frame, 2, SPRING.pop);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", justifyContent: "center", opacity: Math.min(1, p * 2), transform: `translateY(${(1 - Math.min(1, p)) * -40}px) scale(${0.85 + 0.15 * p})` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "12px 34px 12px 12px", borderRadius: 999, background: "#fff", boxShadow: shadowBox(Math.min(1, p), 1.2), fontFamily }}>
+        <div style={{ width: 72, height: 72, borderRadius: 36, background: STYLE.accent, color: "#fff", fontSize: 44, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{point.n}</div>
+        <div style={{ fontSize: 46, fontWeight: 800, letterSpacing: -0.5, color: STYLE.accentDeep }}>{point.text}</div>
+      </div>
+    </div>
+  );
+};
+
+export const Stage: React.FC<{ children: React.ReactNode; scene?: { frames: number; point?: Point } }> = ({ children, scene }) => {
+  const { content } = useReel();
+  const L = layoutOf(content);
   const ref = useRef<HTMLDivElement>(null);
   const frame = useCurrentFrame();
   const qa = Boolean((getInputProps() as { qa?: boolean }).qa);
@@ -63,8 +80,12 @@ export const Stage: React.FC<{ children: React.ReactNode; scene?: { frames: numb
           if (!seen.has(msg)) problems.push(msg);
           seen.add(msg);
         };
-        if ((own || el.tagName === "IMG" || el.tagName.toLowerCase() === "svg") && (r.left < SAFE - 1.5 || r.right > W - SAFE + 1.5))
-          add(`"${label}" leaves the safe area (x ${Math.round(r.left)}…${Math.round(r.right)}, allowed ${SAFE}…${W - SAFE})`);
+        const side = L.feed ? FEED_SAFE.side : SAFE;
+        if ((own || el.tagName === "IMG" || el.tagName.toLowerCase() === "svg") && (r.left < side - 1.5 || r.right > W - side + 1.5))
+          add(`"${label}" leaves the safe area (x ${Math.round(r.left)}…${Math.round(r.right)}, allowed ${side}…${W - side})`);
+        // feed layout: a text of the slide stays under the feed header and above the caption band
+        if (L.feed && own && (r.top < FEED_SAFE.top - 4 || r.bottom > L.captionTop - 16))
+          add(`"${label}" leaves the feed band (y ${Math.round(r.top)}…${Math.round(r.bottom)}, allowed ${FEED_SAFE.top}…${L.captionTop - 20})`);
         const cs = getComputedStyle(el);
         if (el.dataset.clip !== "ok" && (cs.overflowX === "hidden" || cs.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 2)
           add(`"${label}" is clipped by its container (${el.scrollWidth}px of text in ${el.clientWidth}px)`);
@@ -76,8 +97,9 @@ export const Stage: React.FC<{ children: React.ReactNode; scene?: { frames: numb
   return (
     // a slow push-in keeps a held picture alive while it is being read; it ends at exactly 1,
     // so the settled frame is the layout the fit check measures
-    <AbsoluteFill ref={ref} style={{ fontFamily, transform: `scale(${scene ? 0.965 + 0.035 * Math.min(1, frame / scene.frames) : 1})`, transformOrigin: "50% 40%" }}>
+    <AbsoluteFill ref={ref} style={{ fontFamily, transform: `scale(${scene ? 0.965 + 0.035 * Math.min(1, frame / scene.frames) : 1})`, transformOrigin: L.feed ? `50% ${(L.stage.top + L.stage.bottom) / 2}px` : "50% 40%" }}>
       {children}
+      {scene?.point && <PointBadge point={scene.point} frame={frame} top={L.stage.top + 6} />}
     </AbsoluteFill>
   );
 };
@@ -103,8 +125,15 @@ export const Tile: React.FC<{ icon: string; label?: string; p: number; draw?: nu
   tone = "brand",
   active = 0,
   labelWidth,
-}) => (
-  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: Math.min(1, p * 2), transform: `scale(${0.4 + 0.6 * p})`, fontFamily }}>
+}) => {
+  // "tileStyle": "object" in the reel/series swaps the square for an illustrated object, see Glyph.tsx
+  const rich = hasGlyph(tileStyleOf(useReel().content), icon);
+  return (
+  // an object's active halo reaches past the square: its label keeps clear of it, active or not
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: rich ? 34 : 18, opacity: Math.min(1, p * 2), transform: `scale(${0.4 + 0.6 * p})`, fontFamily }}>
+    {rich ? (
+      <Glyph icon={icon} size={size} p={p} draw={draw} active={active} tone={tone} />
+    ) : (
     <div
       style={{
         width: size,
@@ -122,6 +151,7 @@ export const Tile: React.FC<{ icon: string; label?: string; p: number; draw?: nu
     >
       <Icon name={icon} size={size * 0.52} draw={draw} />
     </div>
+    )}
     {label &&
       (() => {
         // one line when it fits at a readable size, otherwise wrap inside the room the tile has
@@ -148,7 +178,8 @@ export const Tile: React.FC<{ icon: string; label?: string; p: number; draw?: nu
         );
       })()}
   </div>
-);
+  );
+};
 
 /** Rubber-stamp verdict that slams in, slightly rotated. */
 export const Stamp: React.FC<{ frame: number; at: number; text: string; tone?: Tone; size?: number; rotate?: number }> = ({

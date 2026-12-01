@@ -28,6 +28,19 @@ content.screens ??= {};
 content.callouts ??= {};
 const explainer = content.layout === "explainer";
 if (content.layout && !["promo", "explainer"].includes(content.layout)) err("layout", `"${content.layout}" is not a layout. Known: promo, explainer`);
+// keep in sync with TILE_STYLES and the OBJECT drawings in src/components/Glyph.tsx
+const TILE_STYLES = ["icon", "object"];
+const OBJECT_ICONS = ["doc", "chunk", "db", "model", "question", "chat", "numbers", "book", "shield", "search", "target", "scissors", "site", "bot"];
+if (content.tileStyle && !TILE_STYLES.includes(content.tileStyle)) err("tileStyle", `"${content.tileStyle}" is not a tile style. Known: ${TILE_STYLES.join(", ")}`);
+if (content.tileStyle === "object") {
+  const tiles = new Set();
+  for (const s of content.scenes ?? []) {
+    for (const t of [...(s.tiles ?? []), ...(s.nodes ?? [])]) if (t?.icon) tiles.add(t.icon);
+    if (s.shot === "split") tiles.add(s.store?.icon ?? "db");
+  }
+  const missing = [...tiles].filter((i) => !OBJECT_ICONS.includes(i));
+  if (missing.length) warn("tileStyle", `no object drawing for ${missing.join(", ")}: these tiles keep the square`);
+}
 
 /* ---- the project's brand: videos/brand/brand.json over engine/brand.defaults.json ---- */
 const brand = loadBrand();
@@ -178,7 +191,7 @@ content.scenes.forEach((s, i) => {
    side. Captions are two lines at most, end above the buttons and keep a side margin; nothing a
    `poster` scene places by hand sits under the header. See "Feed safe area" in the skill. */
 const FEED = { top: 250, buttons: 1215, side: 110 };
-if (typeof content.captionTop === "number" || typeof content.captionInset === "number") {
+if (content.feed === true || typeof content.captionTop === "number" || typeof content.captionInset === "number") {
   const size = explainer ? 54 : 56;
   const inset = content.captionInset ?? (explainer ? 56 : 64);
   const top = content.captionTop ?? (explainer ? 1340 : 150);

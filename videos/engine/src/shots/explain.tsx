@@ -8,6 +8,7 @@ import { fontFamily, useReel } from "../lib/context";
 import { EASE, float, pop, ramp, SPRING } from "../lib/motion";
 import { shadowBox } from "../lib/shadow";
 import { layoutOf, logoOf, STYLE, TimedScene, W } from "../timeline";
+import { tileStyleOf } from "../components/Glyph";
 import { Cue, field, Shot, ShotProps } from "./types";
 
 /**
@@ -40,8 +41,9 @@ const StingView: React.FC<ShotProps> = ({ scene }) => {
   const stroke = ramp(frame, eAt + 4, eAt + 16);
   const fl = float(abs, 4, 10);
   return (
-    <AbsoluteFill style={{ fontFamily, alignItems: "center" }}>
-      <svg width={W} height={1920} style={{ position: "absolute", inset: 0 }}>
+    // feed layout: the block (logo 420 .. subtitle 1170) moves up so that, drawn through `fit`, it ends above the captions
+    <AbsoluteFill style={{ fontFamily, alignItems: "center", top: layoutOf(content).feed ? -150 : 0 }}>
+      <svg width={W} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {[0, 1, 2, 3].map((i) => {
           const t = ((frame + i * 22) % 88) / 88;
           return <circle key={i} cx={W / 2} cy={640} r={140 + t * 1000} fill="none" stroke={STYLE.accentLight} strokeWidth={10 - t * 6} opacity={(1 - t) * 0.7 * Math.min(1, frame / 8)} />;
@@ -124,7 +126,7 @@ const TilesView: React.FC<ShotProps> = ({ scene }) => {
         );
       })}
       {stamp && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: st.cy + size / 2 + 110, textAlign: "center" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: Math.min(st.cy + size / 2 + 110, st.bottom - 200), textAlign: "center" }}>
           <Stamp frame={frame} at={beat(scene, stamp.at ?? 0, stamp.delay ?? 0)} text={stamp.text} tone={stamp.tone} />
         </div>
       )}
@@ -205,7 +207,10 @@ const FlowView: React.FC<ShotProps> = ({ scene }) => {
   const rowsN = Math.ceil(nodes.length / wrap);
   const size = wrap >= 4 ? 170 : wrap === 3 ? 220 : 250;
   const gapX = Math.min(300, (SAFE_W - wrap * size) / Math.max(1, wrap - 1));
-  const rowH = size + 150;
+  // illustrated objects reach past the square (sparkles, bubble tails) and their labels sit lower:
+  // the arrows keep away from them and the rows get more room for the arrow between them
+  const pad = tileStyleOf(useReel().content) === "object" ? 30 : 0;
+  const rowH = size + 150 + pad * 2;
   const pos = (i: number) => {
     const row = Math.floor(i / wrap), col = i % wrap;
     const inRow = Math.min(wrap, nodes.length - row * wrap);
@@ -221,9 +226,9 @@ const FlowView: React.FC<ShotProps> = ({ scene }) => {
         const at = Math.max(beat(scene, nd.at ?? -1), beat(scene, nodes[k].at ?? -1)) - 3;
         const same = Math.abs(a.y - b.y) < 1;
         return same ? (
-          <Arrow key={k} frame={frame} at={at} x1={a.x + size / 2 + 14} y1={a.y} x2={b.x - size / 2 - 22} y2={b.y} />
+          <Arrow key={k} frame={frame} at={at} x1={a.x + size / 2 + 14 + pad} y1={a.y} x2={b.x - size / 2 - 22 - pad} y2={b.y} />
         ) : (
-          <Arrow key={k} frame={frame} at={at} x1={a.x} y1={a.y + size / 2 + 78} x2={b.x} y2={b.y - size / 2 - 22} dashed />
+          <Arrow key={k} frame={frame} at={at} x1={a.x} y1={a.y + size / 2 + 78 + pad / 2} x2={b.x} y2={b.y - size / 2 - 22} dashed />
         );
       })}
       {nodes.map((nd, i) => {
@@ -391,7 +396,7 @@ export const RankShot: Shot = {
 
 /**
  * A question bubble and an answer bubble that type themselves; source chips under the answer; a stamp.
- * JSON: "question": {text, at}, "answer": {text, at, tone}, "sources": {labels: [...], at}, "stamp": {text, at, tone}
+ * JSON: "question": {text, at}, "answer": {text, at, tone}, "typing": {at} (the bot is typing: three dots, until the answer), "sources": {labels: [...], at}, "stamp": {text, at, tone}
  */
 type Bubble = { text: string; at?: number; tone?: Tone };
 const ChatView: React.FC<ShotProps> = ({ scene }) => {
@@ -402,10 +407,13 @@ const ChatView: React.FC<ShotProps> = ({ scene }) => {
   const a = field<Bubble | null>(scene, "answer", null);
   const src = field<{ labels: string[]; at?: number } | null>(scene, "sources", null);
   const stamp = field<{ text: string; at?: number; delay?: number; tone?: Tone } | null>(scene, "stamp", null);
+  const typing = field<{ at?: number } | null>(scene, "typing", null);
+  const tAt = beat(scene, typing?.at ?? -1);
   const qAt = beat(scene, q?.at ?? -1), aAt = beat(scene, a?.at ?? -1), sAt = beat(scene, src?.at ?? -1);
   const qp = q ? pop(frame, qAt, SPRING.pop) : 0, ap = a ? pop(frame, aAt, SPRING.pop) : 0;
   const fl = float(abs, 6, 6);
-  const top = st.top + (a ? 70 : 220);
+  // a numbered point sits on top of the stage: the bubbles start under it
+  const top = st.top + (a ? 70 : 220) + (field<unknown>(scene, "point", null) ? 100 : 0);
   const bubble = (mine: boolean): React.CSSProperties => ({ maxWidth: 780, padding: "30px 38px", borderRadius: 40, fontSize: 46, lineHeight: 1.3, fontWeight: 600, whiteSpace: "normal" });
   return (
     <Stage scene={scene}>
@@ -416,6 +424,21 @@ const ChatView: React.FC<ShotProps> = ({ scene }) => {
           </div>
         </div>
       )}
+      {typing && frame >= tAt && !(a && frame >= aAt) && (() => {
+        const tp = pop(frame, tAt, SPRING.pop);
+        return (
+          <div style={{ position: "absolute", left: SAFE + 12 + fl.x * 0.5, top: top + 300 - fl.y, display: "flex", alignItems: "flex-end", gap: 18, opacity: Math.min(1, tp * 2), transform: `translateY(${(1 - Math.min(1, tp)) * 60}px) scale(${0.8 + 0.2 * tp})`, transformOrigin: "0% 100%" }}>
+            <div style={{ width: 84, height: 84, borderRadius: 42, background: STYLE.accentPale, color: STYLE.accentDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <Icon name="model" size={50} />
+            </div>
+            <div style={{ display: "flex", gap: 14, padding: "36px 40px", borderRadius: 40, borderBottomLeftRadius: 10, background: "#fff", boxShadow: shadowBox(Math.min(1, tp), 1.6) }}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} style={{ width: 22, height: 22, borderRadius: 11, background: STYLE.accent, opacity: 0.35 + 0.65 * Math.max(0, Math.sin((frame - tAt) / 4 - i * 0.9)), transform: `translateY(${-10 * Math.max(0, Math.sin((frame - tAt) / 4 - i * 0.9))}px)` }} />
+              ))}
+            </div>
+          </div>
+        );
+      })()}
       {a && frame >= aAt && (
         <div style={{ position: "absolute", left: SAFE + 12 + fl.x * 0.5, top: top + 300 - fl.y, opacity: Math.min(1, ap * 2), transform: `translateY(${(1 - Math.min(1, ap)) * 60}px) scale(${0.8 + 0.2 * ap})`, transformOrigin: "0% 100%" }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 18 }}>

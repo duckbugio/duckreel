@@ -265,6 +265,7 @@ const PosterView: React.FC<ShotProps> = ({ scene }) => {
 const cue = (frame: number, name: string, volume?: number): Cue[] => (Number.isFinite(frame) && frame >= 0 ? [{ frame, name, volume }] : []);
 export const PosterShot: Shot = {
   component: PosterView,
+  ownFit: true, // placed by hand in frame px, with its own feed checks in validate
   sfx: (s) => {
     const big = field<Big | null>(s, "big", null);
     const sub = field<{ at?: number } | null>(s, "sub", null);
