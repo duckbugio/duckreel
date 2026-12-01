@@ -9,6 +9,8 @@ export type Shot = {
   component: React.FC<ShotProps>;
   /** default sound design of the shot, derived from the same JSON that drives the picture */
   sfx?: (scene: TimedScene, prev?: TimedScene) => Cue[];
+  /** the shot applies the layout's `fit` itself (or has its own feed rules): Reel.tsx does not wrap it */
+  ownFit?: boolean;
 };
 
 /** Read a shot-specific field from the scene JSON. */

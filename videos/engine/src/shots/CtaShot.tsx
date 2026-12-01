@@ -51,18 +51,22 @@ const CtaView: React.FC<ShotProps> = ({ scene }) => {
   const press = frame >= tapAt - 2 && frame < tapAt + 8 ? Math.sin((Math.PI * (frame - tapAt + 2)) / 10) : 0;
   const breathe = 1 + 0.025 * Math.sin(abs / 9);
   const fl = float(abs, 2, 10);
-  const cy = field<number>(scene, "cy", layoutOf(content).header ? 0.4 : 0.56) * H;
+  // explainer in a feed: the card has 800 px between the feed header and the captions, so it is packed tighter
+  const L = layoutOf(content);
+  const compact = L.feed && L.header;
+  const lift = compact ? 70 : 0; // px the button rises when the card is packed
+  const cy = field<number>(scene, "cy", compact ? 0.416 : L.header ? 0.4 : 0.56) * H;
   return (
     <AbsoluteFill style={{ fontFamily }}>
       {/* rings spreading from the button: gentle, constant motion behind the card */}
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {[0, 1, 2, 3, 4].map((i) => {
           const t = ((frame + i * 18) % 90) / 90;
           return (
             <circle
               key={i}
               cx={W / 2}
-              cy={cy + 260}
+              cy={cy + 260 - lift}
               r={120 + t * 1100}
               fill="none"
               stroke={STYLE.accentLight}
@@ -81,16 +85,16 @@ const CtaView: React.FC<ShotProps> = ({ scene }) => {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 44,
+          gap: compact ? 34 : 44,
         }}
       >
         {cta.logo && (
           <Img
             src={staticFile(`shared/${cta.logo}`)}
             style={{
-              width: 180,
-              height: 180,
-              borderRadius: 44,
+              width: compact ? 150 : 180,
+              height: compact ? 150 : 180,
+              borderRadius: compact ? 38 : 44,
               boxShadow: shadowBox(logo, 1.6),
               opacity: Math.min(1, logo * 2),
               transform: `translateY(${(1 - logo) * -160}px) rotate(${(1 - logo) * -30 + fl.r * 2}deg)`,
@@ -173,7 +177,7 @@ const CtaView: React.FC<ShotProps> = ({ scene }) => {
           </div>
         )}
       </div>
-      {cta.button && <TouchDot frame={frame} at={tapAt} x={W / 2 + 120} y={cy + 290 + fl.y} />}
+      {cta.button && <TouchDot frame={frame} at={tapAt} x={W / 2 + 120} y={cy + 290 - lift + fl.y} />}
     </AbsoluteFill>
   );
 };

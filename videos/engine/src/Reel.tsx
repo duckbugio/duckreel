@@ -9,7 +9,7 @@ import { fontFamily, ReelContext } from "./lib/context";
 import { transitionFor } from "./lib/transitions";
 import { SHOTS } from "./shots";
 import { cueGain, hushes, musicEnvelope, plan } from "./lib/sound";
-import { coverFrames, H, layoutOf, Timeline, TRANSITION_FRAMES, W } from "./timeline";
+import { coverFrames, fitCss, fitPoint, H, layoutOf, Timeline, TRANSITION_FRAMES, W } from "./timeline";
 
 /** Where an `expand` transition opens from: the previous scene's callout named in `expandFrom`, as it sits in the frame. */
 const expandBox = (t: Timeline, i: number) => {
@@ -18,7 +18,10 @@ const expandBox = (t: Timeline, i: number) => {
   const c = ((t.scenes[i - 1]?.callouts as { id: string; to: { x: number; y: number }; w: number }[] | undefined) ?? []).find((x) => x.id === s.expandFrom);
   const r = t.content.callouts[s.expandFrom];
   if (!c || !r) return undefined;
-  return { x: c.to.x * W, y: c.to.y * H, w: c.w, h: (c.w * r.h) / r.w };
+  // a feed layout draws the shot through `fit`: the card sits where that puts it
+  const fit = layoutOf(t.content).fit;
+  const k = fit?.scale ?? 1;
+  return { ...fitPoint(fit, c.to.x * W, c.to.y * H), w: c.w * k, h: ((c.w * r.h) / r.w) * k };
 };
 
 export const Reel: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
@@ -30,6 +33,7 @@ export const Reel: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
   // music ducks under the voice, opens up in the gaps and drops to a quiet room inside a hush (lib/sound.ts)
   const musicVolume = React.useMemo(() => musicEnvelope(timeline), [timeline]);
   const hs = React.useMemo(() => hushes(timeline), [timeline]);
+  const fit = fitCss(layoutOf(content).fit); // feed layouts: every shot is drawn scaled into the safe area
 
   return (
     <ReelContext.Provider value={timeline}>
@@ -46,7 +50,7 @@ export const Reel: React.FC<{ timeline: Timeline }> = ({ timeline }) => {
               <React.Fragment key={s.id}>
                 {tr && <TransitionSeries.Transition presentation={tr.presentation} timing={tr.timing} />}
                 <TransitionSeries.Sequence name={`${s.id} · ${s.shot}`} durationInFrames={s.frames + tail}>
-                  <Shot scene={s} />
+                  {fit && !SHOTS[s.shot].ownFit ? <AbsoluteFill style={fit}><Shot scene={s} /></AbsoluteFill> : <Shot scene={s} />}
                 </TransitionSeries.Sequence>
               </React.Fragment>
             );

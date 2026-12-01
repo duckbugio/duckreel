@@ -233,6 +233,24 @@ header with `"header": false`. In this layout `validate` checks the reading time
 every text on the stage as an error, and `npm run fit` checks that every picture stays
 inside the safe area.
 
+`tileStyle` picks how the concept tiles of the explainer shots (`tiles`, `flow`, the store
+of `split`) look: `icon` (default) is a line icon in a white square; `object` draws an
+illustrated object instead (a stack of pages for `doc`, torn strips for `chunk`, the brand
+logo with a sparkle for `model`, and so on, see `engine/src/components/Glyph.tsx`). An
+icon with no drawing keeps the square, and `validate` warns about it.
+
+A list told across several scenes (pitfalls, steps) marks each scene with `"point": {"n": 1,
+"text": "нет документа"}`: a numbered pill on top of the stage, so the viewer sees
+where one point ends and the next begins. `"keep": true` on a scene that goes on with the same
+point keeps the pill still instead of popping it again. `episode.number` is optional: without
+it the header shows the episode title only.
+
+`"feed": true` (reel or series) lays a reel out for a feed's safe area (see "Feed safe area" in
+the skill): in `promo` the captions sit right under the feed header (270, inset 110) and every
+shot is drawn through one uniform fit into x 110–970, y 440–1540; in `explainer` the captions
+move to 1070 (inset 130), the series header moves to a strip under them (left of the buttons)
+and the stage is drawn into y 250–1050. Reels without the flag render as before.
+
 ```json
 {
   "series": "explains",

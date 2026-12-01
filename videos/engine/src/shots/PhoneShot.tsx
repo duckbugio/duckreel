@@ -5,7 +5,7 @@ import { Confetti, Meter, Toast, TouchDot } from "../components/Fx";
 import { mixPose, Phone, Pose, POSE_DEFAULT, toCanvas } from "../components/Phone";
 import { useReel, useRect } from "../lib/context";
 import { CLAMP, EASE, float, lerp, pop, ramp, SPRING } from "../lib/motion";
-import { H, Rect, TimedScene, Vec, W } from "../timeline";
+import { fitCss, H, layoutOf, Rect, TimedScene, Vec, W } from "../timeline";
 import { Cue, field, Shot, ShotProps } from "./types";
 
 /* ---- JSON shape (all optional except screen + camera) ---- */
@@ -64,8 +64,13 @@ const wordAt = (s: TimedScene, a: At) => s.w(a.at) + (a.delay ?? 0);
 export const PhoneShotView: React.FC<ShotProps> = ({ scene }) => {
   const frame = useCurrentFrame();
   const abs = scene.from + frame;
-  const { scenes } = useReel();
+  const { scenes, content } = useReel();
   const rect = useRect();
+  // feed layouts: the picture is drawn through `fit`; the phone dissolves in frame px, under the captions wherever they are
+  const L = layoutOf(content);
+  const fit = fitCss(L.fit);
+  const fade = L.phoneFade;
+  const mask = fade ? `linear-gradient(to bottom, transparent ${fade[0]}px, #000 ${fade[1]}px${fade[3] ? `, #000 ${fade[2]}px, transparent ${fade[3]}px` : ""})` : MASK;
 
   const enter = field<string | null>(scene, "enter", null);
   const callouts = field<Callout[]>(scene, "callouts", []);
@@ -117,7 +122,8 @@ export const PhoneShotView: React.FC<ShotProps> = ({ scene }) => {
   return (
     <AbsoluteFill>
       {/* the phone fades out under the caption band, so captions never collide with it */}
-      <AbsoluteFill style={{ maskImage: MASK, WebkitMaskImage: MASK }}>
+      <AbsoluteFill style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      <AbsoluteFill style={fit}>
       <Phone
         pose={pose}
         screen={scene.screen as string}
@@ -133,7 +139,9 @@ export const PhoneShotView: React.FC<ShotProps> = ({ scene }) => {
         }}
       />
       </AbsoluteFill>
+      </AbsoluteFill>
 
+      <AbsoluteFill style={fit}>
       {meter && (
         <div
           style={{
@@ -215,12 +223,14 @@ export const PhoneShotView: React.FC<ShotProps> = ({ scene }) => {
       )}
       {confetti && <Confetti frame={frame} at={wordAt(scene, confetti)} x={confetti.to.x * W} y={confetti.to.y * H} />}
       {toast && <Toast frame={frame} at={wordAt(scene, toast)} x={0} y={toast.y * H} text={toast.text} tone={toast.tone} />}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
 export const PhoneShot: Shot = {
   component: PhoneShotView,
+  ownFit: true,
   sfx: (s) => {
     const cues: Cue[] = [];
     const enter = field<string | null>(s, "enter", null);

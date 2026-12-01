@@ -95,9 +95,43 @@ export const LAYOUTS = {
   explainer: { captionTop: 1340, captionSize: 54, header: true, stage: { top: 290, bottom: 1270 } },
 } as const;
 export type LayoutName = keyof typeof LAYOUTS;
+/**
+ * Feed-safe variants, opt-in with `"feed": true` in the reel or its series (see "Feed safe area" in the skill).
+ * A feed draws a header over the top 250 px, the account under 1700 px and buttons at x > 920 from 1215 px down;
+ * a tall phone cuts 55 px off each side. Readable content keeps a 110 px side margin.
+ * `promo`: captions right under the feed header (270..422), every shot is drawn through `fit`, so a
+ *   composition made for the full frame (cards up to 1000 px wide, y 360..1640) lands in x 110..970, y 440..1540.
+ * `explainer`: captions at 1070..1217 with a 130 px margin, the series header becomes a strip under the
+ *   captions (`headerAt: "foot"`), and the stage is laid out in the old 952 px wide box (`stage`, 886 px high)
+ *   and drawn through `fit`, so on screen it is x 110..970, y 250..1050.
+ * `fit`: uniform scale about (W / 2, y). `phoneFade`: where a phone shot dissolves, [top from, top to, bottom from, bottom to].
+ */
+export const FEED_SAFE = { top: 250, bottom: 1700, side: 110, buttonsX: 920, buttonsY: 1215 };
+export type Fit = { scale: number; y: number };
+const FEED_LAYOUTS = {
+  promo: { captionTop: 270, captionInset: 110, headerAt: "top", stage: LAYOUTS.promo.stage, fit: { scale: 0.86, y: 931 } as Fit, phoneFade: [420, 510, 0, 0] },
+  explainer: { captionTop: 1070, captionInset: 130, headerAt: "foot", stage: { top: 207, bottom: 1093 }, fit: { scale: 0.903, y: 650 } as Fit, phoneFade: [215, 275, 965, 1045] },
+} as const;
 /** The reel (or its series) may move the caption band with `captionTop`: feeds cover the top and the bottom of the frame with their own controls,
- *  and narrow it with `captionInset` (side margin in px): a tall phone cuts the sides of the video. */
-export const layoutOf = (c: { layout?: string; captionTop?: number; captionInset?: number }) => ({ ...(LAYOUTS[(c.layout as LayoutName) ?? "promo"] ?? LAYOUTS.promo), ...(typeof c.captionTop === "number" ? { captionTop: c.captionTop } : {}), captionInset: typeof c.captionInset === "number" ? c.captionInset : undefined });
+ *  and narrow it with `captionInset` (side margin in px): a tall phone cuts the sides of the video. `"feed": true` picks the feed-safe variant above. */
+export const layoutOf = (c: { layout?: string; captionTop?: number; captionInset?: number; feed?: boolean }) => {
+  const name = (LAYOUTS[c.layout as LayoutName] ? c.layout : "promo") as LayoutName;
+  const base = LAYOUTS[name];
+  const feed = c.feed ? FEED_LAYOUTS[name] : null;
+  return {
+    ...base,
+    stage: feed ? feed.stage : base.stage,
+    captionTop: typeof c.captionTop === "number" ? c.captionTop : feed ? feed.captionTop : base.captionTop,
+    captionInset: typeof c.captionInset === "number" ? c.captionInset : feed ? feed.captionInset : undefined,
+    feed: !!feed,
+    headerAt: (feed ? feed.headerAt : "top") as "top" | "foot",
+    fit: feed ? (feed.fit as Fit) : undefined,
+    phoneFade: feed ? (feed.phoneFade as readonly number[]) : undefined,
+  };
+};
+/** CSS of a layout's `fit` (nothing without one), and the same mapping for a point or a length. */
+export const fitCss = (fit?: Fit): { transform: string; transformOrigin: string } | undefined => (fit ? { transform: `scale(${fit.scale})`, transformOrigin: `${W / 2}px ${fit.y}px` } : undefined);
+export const fitPoint = (fit: Fit | undefined, x: number, y: number) => (fit ? { x: W / 2 + (x - W / 2) * fit.scale, y: fit.y + (y - fit.y) * fit.scale } : { x, y });
 /** Logo of the series header and sting: the reel's (or its series') `logo`, else the brand's; null = none. */
 export const logoOf = (c: { logo?: string | null }) => (c.logo === undefined ? BRAND.logo : c.logo) || null;
 
@@ -202,6 +236,8 @@ export type Content = {
   musicDuck: number;
   sfxVolume: number;
   highlight?: string | (Partial<Highlight> & { preset?: string });
+  /** explainer tiles: "icon" (line icon in a white square, default) or "object" (illustrated objects, see components/Glyph.tsx) */
+  tileStyle?: "icon" | "object";
   markStyle?: string | (Partial<MarkStyle> & { preset?: string; large?: string; small?: string; smallMaxH?: number; smallMaxW?: number });
   recolor?: { from: string; to: string; tolerance?: number }[];
   /** frames motion starts before its word so it lands on it (0 = starts on the word) */
@@ -210,6 +246,11 @@ export type Content = {
   cover?: { headline: string; hold?: number; [key: string]: unknown };
   /** frame layout: "promo" (default) or "explainer" (series header, stage in the middle, captions under it) */
   layout?: LayoutName;
+  /** true: the feed-safe variant of the layout (FEED_LAYOUTS): nothing readable under the controls of a feed */
+  feed?: boolean;
+  /** move / narrow the caption band by hand (px); with `feed` they default to the feed-safe values */
+  captionTop?: number;
+  captionInset?: number;
   /** series this reel belongs to (videos/series/<id>.json): its fields are the defaults of the reel */
   series?: string;
   /** rubric name shown in the header and the sting, e.g. "<Product> explains" */

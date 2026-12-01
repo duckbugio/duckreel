@@ -120,9 +120,11 @@ top-level field (a shallow merge: a reel's `voice` replaces the series' `voice` 
 | Field | Meaning |
 |---|---|
 | `seriesTitle` | rubric name in the header and the sting (DuckBug: «DuckBug объясняет») |
-| `episodeLabel` | the word before the episode number in the header (default `episode`; DuckBug: `выпуск`) |
+| `episodeLabel` | the word before the episode number in the header (default `episode`); without `episode.number` nothing is shown, for a series with no order |
 | `logo` | header and sting logo, a path under the project (default: the brand's `logo`; `null` for none) |
 | `layout` | `explainer` |
+| `tileStyle` | `icon` (default: a line icon in a white square) or `object` (an illustrated object per concept, the brand logo plays the model; `engine/src/components/Glyph.tsx`) |
+| `feed` | `true`: laid out for a feed's safe area (captions at 1070, the header in a strip under them, the stage drawn into y 250–1050); see "Feed safe area" in the skill |
 | `voice`, `music`, `musicVolume`, `musicDuck`, `sfxVolume`, `highlight` | as in any reel |
 | `cta` | defaults of the closing slide: `headline`, `feature`, `domain`, `button`, `logo` (domain, button and logo fall back to the brand's); the `cta` of the last scene overrides any of them |
 
@@ -131,8 +133,9 @@ The DuckBug example:
 ```json
 {
   "seriesTitle": "DuckBug объясняет",
-  "episodeLabel": "выпуск",
   "layout": "explainer",
+  "tileStyle": "object",
+  "feed": true, "captionTop": 1070, "captionInset": 130,
   "voice": {"name": "ru-RU-SvetlanaNeural", "rate": "+8%"},
   "music": "music/bed.wav", "musicVolume": 0.28, "musicDuck": 0.09, "sfxVolume": 0.3,
   "highlight": "C",
@@ -141,7 +144,7 @@ The DuckBug example:
 ```
 
 Episode `reel.json` adds: `"series": "<id>"`, `composition`, `output`,
-`episode {number, title, subtitle}`, `chapters [names]`, optional `screens` and
+`episode {number (optional), title, subtitle}`, `chapters [names]`, optional `screens` and
 `callouts` for the product part, and `scenes` (each with `chapter: <index>`).
 
 ## Layout rules the engine checks
@@ -175,10 +178,14 @@ Repeat the same data (`doc`, `rows`, `question`) in each of those scenes.
 | `steps` | a numbered list; rows arrive on their words, one is active | `title`, `rows [{text, note, at, icon, tone}]`, `activeAt [word per row]` or `active` |
 | `split` | a document is cut into chunks, each gets a row of numbers, they drop into a store | `doc {title, lines[]}`, `at`, `cutAt`, `vectorsAt`, `noteAt` + `note`, `storeAt` + `store {icon, label}` |
 | `rank` | a table of rows with bars growing to a score; the best `top` rows get a check | `title`, `query`, `rows [{label, score}]`, `at`, `barsAt`, `pickAt`, `top` |
-| `chat` | a question bubble and an answer bubble that type themselves; source chips; a stamp | `question {text, at}`, `answer {text, at, tone}`, `sources {labels[], at}`, `stamp` |
+| `chat` | a question bubble and an answer bubble that type themselves; three typing dots before the answer; source chips; a stamp | `question {text, at}`, `typing {at}`, `answer {text, at, tone}`, `sources {labels[], at}`, `stamp` |
 | `card` | a titled card assembled row by row (a prompt, a request, a config) | `title`, `icon`, `at`, `rows [{tag, text, at, tone}]` |
 | `phone` | the real app, small, inside the stage | `camera {zoom 0.68, at {x 0.5, y 0.405}}`, `callouts` as in promo reels |
 | `cta` | closing slide: headline, a feature line under it, the domain typed into a plate, a button | `cta {headline, feature, button}` over the series defaults; `headlineAt`, `featureAt`, `domainAt`, `buttonAt`; `cy` moves the card (0.4 in this layout) |
+
+A list told across several scenes (pitfalls, steps) puts `"point": {"n": 1, "text": "нет документа"}` on each
+scene: a numbered pill on top of the stage shows where one point ends and the next begins;
+`"keep": true` on a scene that goes on with the same point keeps the pill still.
 
 Tones: `brand`, `ink`, `positive`, `danger`, `muted`. Icons are listed in
 `engine/src/components/Icon.tsx`; add a path there for a new one.

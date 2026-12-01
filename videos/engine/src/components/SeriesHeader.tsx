@@ -2,7 +2,7 @@ import React from "react";
 import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { fontFamily, useReel } from "../lib/context";
 import { CLAMP, pop, SPRING } from "../lib/motion";
-import { logoOf, STYLE, W } from "../timeline";
+import { FEED_SAFE, layoutOf, logoOf, STYLE, W } from "../timeline";
 
 /**
  * Persistent header of a series episode: logo, rubric name, episode title on the left;
@@ -29,6 +29,37 @@ export const SeriesHeader: React.FC = () => {
   const part = Math.min(1, Math.max(0, (frame - c0) / Math.max(1, c1 - c0)));
   const first = scenes.find((x) => ((x.chapter as number | undefined) ?? 0) === idx);
   const swap = pop(frame, first ? first.from : 0, SPRING.snappy);
+  const L = layoutOf(content);
+  if (L.headerAt === "foot") {
+    // feed layout: the top 250 px belong to the feed, so the header is a quiet strip under the captions:
+    // logo and rubric on the left, the chapter on the right, the progress under them. It ends left of the buttons column.
+    const left = L.captionInset ?? FEED_SAFE.side;
+    const right = FEED_SAFE.buttonsX - 30;
+    const top = L.captionTop + L.captionSize * 1.36 * 2 + 58;
+    const g = 10;
+    const sw = (right - left - g * (chapters.length - 1)) / Math.max(1, chapters.length);
+    return (
+      <div style={{ position: "absolute", left, width: right - left, top, height: 96, fontFamily, opacity: vis }}>
+        {logoOf(content) && <Img src={staticFile(`shared/${logoOf(content)}`)} style={{ position: "absolute", left: 0, top: 0, width: 52, height: 52, borderRadius: 14 }} />}
+        <div style={{ position: "absolute", left: logoOf(content) ? 68 : 0, top: 0, lineHeight: "52px", fontSize: 30, fontWeight: 700, color: STYLE.soft, letterSpacing: -0.3, whiteSpace: "nowrap" }}>{content.seriesTitle}</div>
+        {chapters.length > 0 && (
+          <>
+            <div style={{ position: "absolute", right: 0, top: 0, lineHeight: "52px", fontSize: 30, fontWeight: 800, color: STYLE.accent, whiteSpace: "nowrap", opacity: Math.min(1, swap * 2), transform: `translateY(${(1 - Math.min(1, swap)) * 10}px)` }}>
+              <span style={{ fontWeight: 600, color: STYLE.soft, marginRight: 14 }}>
+                {idx + 1}/{chapters.length}
+              </span>
+              {chapters[idx]}
+            </div>
+            {chapters.map((_, i) => (
+              <div key={i} style={{ position: "absolute", left: i * (sw + g), top: 72, width: sw, height: 8, borderRadius: 4, background: STYLE.accentPale, overflow: "hidden" }}>
+                <div style={{ width: `${(i < idx ? 1 : i === idx ? part : 0) * 100}%`, height: "100%", borderRadius: 4, background: i < idx ? STYLE.accentLight : STYLE.accent }} />
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    );
+  }
   const pad = 64;
   const gap = 12;
   const segW = (W - pad * 2 - gap * (chapters.length - 1)) / Math.max(1, chapters.length);
