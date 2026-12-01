@@ -4,6 +4,7 @@ import { CardShot, ChatShot, FlowShot, RankShot, SplitShot, StepsShot, StingShot
 import { OutroShot } from "./OutroShot";
 import { PhoneShot } from "./PhoneShot";
 import { SwarmShot } from "./SwarmShot";
+import { PosterShot } from "./PosterShot";
 import { Shot } from "./types";
 import { VersusShot } from "./VersusShot";
 
@@ -24,4 +25,6 @@ export const SHOTS: Record<string, Shot> = {
   rank: RankShot,
   chat: ChatShot,
   card: CardShot,
+  // word-first reels: big typography, answer rows, pictures of the project
+  poster: PosterShot,
 };
