@@ -80,7 +80,7 @@ examples/duckbug/     a worked example: a real product's brand notes and a reel 
 
 ## Made at DuckBug
 
-duckreel grew out of the feature reels of [DuckBug](https://duckbug.io), where agents
+duckreel grew out of the feature reels of [DuckBug](https://duckbug.io/en/), where agents
 write, review and fix pull requests and you merge them from your phone.
 [`examples/duckbug`](examples/duckbug/README.md) shows its brand notes and the script of
 one reel: a pull request followed from the end, from «ready to merge» back to the agents
